@@ -858,15 +858,20 @@ const PROMPTS = [
   'Find dividend payers yielding above 3%'
 ];
 const ANSWERS = [
-  {k:['summar','northwind','nrth','quarter'], a:'Northwind Systems reported quarterly revenue of $12.4B, up 14% year over year and ahead of the $12.1B consensus. Gross margin expanded 120 bps to 68.9% as subscription mix rose. Management raised full-year revenue guidance to a range of $49.5B to $50.2B and flagged security workloads as the fastest-growing segment.', src:['Q3 earnings call transcript','Consensus estimates','10-Q filing']},
-  {k:['compare','margin','slte'], a:'Northwind Systems runs a 68.4% gross margin and roughly 31% operating margin, versus 35.9% and 16% at Slate Industrial. The gap reflects a software model against hardware manufacturing. Slate has expanded operating margin by about 180 bps over two years as aftermarket services grow, while Northwind margins have held steady.', src:['Company financials','Segment disclosures']},
-  {k:['rate','exposure','holding'], a:'Quanta Grid Utilities (5.5% weight) and Avalon Financial Group (7.4%) carry the most rate sensitivity in Global Core Equity. Together they make up 12.9% of the portfolio. A 50 bp parallel rise in yields would cost an estimated 14 bps of portfolio return, based on trailing 2-year sensitivity to the 10-year Treasury.', src:['Portfolio holdings','Risk model factor exposures']},
-  {k:['dividend','yield','3%','payer'], a:'Three names in the coverage universe yield above 3%: Brookstone Energy (3.9%), Quanta Grid Utilities (3.6%) and Marrowood Foods (3.2%). Avalon Financial Group falls just short at 2.8%. I set the screen up for you. Open it in the Screener to refine.', src:['Screening universe','Dividend history'], action:()=>{ $('#f-dy').value=3; }}
+  {k:['summar','northwind','nrth','quarter'], a:'Northwind Systems reported quarterly revenue of $12.4B, up 14% year over year and ahead of the $12.1B consensus. Gross margin expanded 120 bps to 68.9% as subscription mix rose. Management raised full-year revenue guidance to a range of $49.5B to $50.2B and flagged security workloads as the fastest-growing segment.', src:['Q3 earnings call transcript','Consensus estimates','10-Q filing'], tools:['get_transcript','get_estimates','search_filings']},
+  {k:['compare','margin','slte'], a:'Northwind Systems runs a 68.4% gross margin and roughly 31% operating margin, versus 35.9% and 16% at Slate Industrial. The gap reflects a software model against hardware manufacturing. Slate has expanded operating margin by about 180 bps over two years as aftermarket services grow, while Northwind margins have held steady.', src:['Company financials','Segment disclosures'], tools:['get_fundamentals','compare_companies']},
+  {k:['rate','exposure','holding'], a:'Quanta Grid Utilities (5.5% weight) and Avalon Financial Group (7.4%) carry the most rate sensitivity in Global Core Equity. Together they make up 12.9% of the portfolio. A 50 bp parallel rise in yields would cost an estimated 14 bps of portfolio return, based on trailing 2-year sensitivity to the 10-year Treasury.', src:['Portfolio holdings','Risk model factor exposures'], tools:['get_portfolio_holdings','run_risk_model']},
+  {k:['dividend','yield','3%','payer'], a:'Three names in the coverage universe yield above 3%: Brookstone Energy (3.9%), Quanta Grid Utilities (3.6%) and Marrowood Foods (3.2%). Avalon Financial Group falls just short at 2.8%. I set the screen up for you. Open it in the Screener to refine.', src:['Screening universe','Dividend history'], tools:['run_screen','get_dividend_history'], action:()=>{ $('#f-dy').value=3; }}
 ];
 const S={prompts:0,lat:0,up:0,down:0};
+/* Pendo Agent Analytics: Ask Meridian (agent registered in the Balboa Partner Sub) */
+const AGENT_ID='KzDk9_YKggPngr1IETREiGPwv7Q', AGENT_MODEL='claude-sonnet-4-5';
+const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let convId=uid('conv');
+const trackAgent=(type,props)=>{ try{ if(window.pendo && pendo.trackAgent) pendo.trackAgent(type,{agentId:AGENT_ID,conversationId:convId,...props}); }catch(e){} };
 function addMsg(html, who){ const d=document.createElement('div'); d.className='msg '+who; d.innerHTML=html; $('#msgs').appendChild(d); $('#msgs').scrollTop=1e6; return d; }
 function updStats(){ $('#stat-prompts').textContent=S.prompts; $('#stat-latency').textContent=fmt(S.prompts?S.lat/S.prompts:0,1)+'s'; $('#stat-up').textContent=S.up; $('#stat-down').textContent=S.down; }
-function ask(q){
+function ask(q,suggested){
   q=q.trim(); if(!q) return; $('#assistant-input').value='';
   if(location.hash!=='#/assistant') location.hash='#/assistant';
   addMsg(q.replace(/&/g,'&amp;').replace(/</g,'&lt;'),'user');
@@ -874,16 +879,18 @@ function ask(q){
   const ql=q.toLowerCase(); const hit=ANSWERS.find(a=>a.k.some(k=>ql.includes(k)));
   const latency=1.2+Math.random()*1.4; const id='r'+(++S.prompts);
   track('assistant_prompt',{prompt:q,matched:!!hit,persona:PERSONAS[persona].role});
+  trackAgent('prompt',{messageId:uid('msg'),content:q,suggestedPrompt:!!suggested});
   setTimeout(()=>{
     S.lat+=latency;
     const body = hit ? hit.a : 'This demo assistant answers a set of sample questions about the simulated coverage universe. Try one of the suggested prompts.';
     const srcs = hit ? hit.src.map(s=>`<span class="src">${s}</span>`).join('') : '';
+    const respId=uid('msg'); trackAgent('agent_response',{messageId:respId,content:body,agentModelUsed:[AGENT_MODEL],toolsUsed:hit?hit.tools:[]});
     typing.innerHTML=`${body}<div class="meta">${srcs}<span class="num">${fmt(latency,1)}s</span>
       <button class="fb" id="fb-up-${id}" data-pendo="assistant-feedback-up" data-v="up">Helpful</button>
       <button class="fb" id="fb-down-${id}" data-pendo="assistant-feedback-down" data-v="down">Not helpful</button>
       ${hit&&hit.action?'<button class="btn" style="padding:1px 8px" id="open-screen-'+id+'">Open in Screener</button>':''}</div>`;
     if(hit&&hit.action){ hit.action(); typing.querySelector('#open-screen-'+id).onclick=()=>{ location.hash='#/screener'; runScreen(true); }; }
-    typing.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{ if(b.parentElement.dataset.done) return; b.parentElement.dataset.done=1; b.classList.add('on'); S[b.dataset.v]++; track('assistant_feedback',{value:b.dataset.v,prompt:q}); updStats(); });
+    typing.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{ if(b.parentElement.dataset.done) return; b.parentElement.dataset.done=1; b.classList.add('on'); S[b.dataset.v]++; track('assistant_feedback',{value:b.dataset.v,prompt:q}); trackAgent('user_reaction',{messageId:respId,content:b.dataset.v==='up'?'positive':'negative'}); updStats(); });
     updStats();
   }, latency*1000);
 }
@@ -891,10 +898,10 @@ function greet(){ $('#msgs').innerHTML=''; addMsg(`Hi ${PERSONAS[persona].name.s
 const chipHTML = (p,i,pre)=>`<button class="chip" id="${pre}-prompt-${i+1}" data-pendo="${pre}-prompt">${p}</button>`;
 $('#home-chips').innerHTML=PROMPTS.map((p,i)=>chipHTML(p,i,'home')).join('');
 $('#assistant-chips').innerHTML=PROMPTS.map((p,i)=>chipHTML(p,i,'assistant')).join('');
-document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>ask(b.textContent));
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>ask(b.textContent,true));
 $('#assistant-send').onclick=()=>ask($('#assistant-input').value);
 $('#assistant-input').onkeydown=e=>{ if(e.key==='Enter') ask(e.target.value); };
-$('#btn-new-chat').onclick=()=>{ greet(); track('assistant_new_conversation'); };
+$('#btn-new-chat').onclick=()=>{ convId=uid('conv'); greet(); track('assistant_new_conversation'); };
 
 /* ---------- Command bar ---------- */
 const COMMANDS=[['HOME','Global markets workspace','#/home','Command'],['WL','My watchlist','#/home/watchlist','Command'],['SCRN','Equity screener','#/screener','Command'],['PORT','Portfolio analytics','#/portfolio','Command'],['ASK','AI research assistant','#/assistant','Command'],

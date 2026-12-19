@@ -32,12 +32,12 @@ journeys=[
  {"id":"PORTFOLIO_REVIEW","roles":[PM,QA],"weight":4,"steps":[
    L(H),C("nav-portfolio"),L(PO),Wt(20,60),C("port-benchmark",p=0.4),C("btn-run-attribution",p=0.7),
    C("btn-port-risk",p=0.3),Wt(10,30),C("holdings-row",p=0.5)]},
- {"id":"ADVISOR_CLIENT_PREP","roles":[FA],"weight":5,"steps":[
+ {"id":"ADVISOR_CLIENT_PREP","roles":[FA],"weight":5,"agent":{"p":0.3,"turns":[1,2],"react":{"positive":0.5,"negative":0.1}},"steps":[
    L(H),C("ws-tab-watchlist"),L(W),Wt(10,40),C("watchlist-row",p=0.7),C("btn-news-filter",p=0.2),
    C("home-prompt-1",p=0.35),Wt(5,15),C("nav-company",p=0.3)]},
  {"id":"MARKET_MONITOR","roles":[TR,PM,FA],"weight":3,"steps":[
    L(H),Wt(20,90),C("indices-row",p=0.7),C("commodities-row",p=0.4),C("btn-alerts",p=0.3),C("btn-save-workspace",p=0.05)]},
- {"id":"ASK_ASSISTANT","roles":[RA,PM,FA,TR,QA,IB],"weight":2,"steps":[
+ {"id":"ASK_ASSISTANT","roles":[RA,PM,FA,TR,QA,IB],"weight":2,"agent":{"turns":[1,3],"react":{"positive":0.45,"negative":0.15}},"steps":[
    L(H),C("nav-assistant"),L(AS),Wt(4,12),C("assistant-prompt-1",p=0.4),C("assistant-prompt-2",p=0.25),C("assistant-prompt-3",p=0.2),
    T("assistant-input",p=0.5),C("assistant-send",p=0.5),{"track":"assistant_prompt","props":{"matched":True,"persona":"{role}"}},Wt(4,12),
    C("fb-up",p=0.45),C("fb-down",p=0.15),C("btn-new-chat",p=0.1)]},
@@ -51,9 +51,35 @@ journeys=[
  {"id":"OPTIONS_STRATEGY","roles":[TR],"weight":0.5,"steps":[
    L(H),C("nav-options"),L(OP),T("opt-ticker",p=0.5),C("opt-strategy"),C("btn-build-strategy",exit=0.3),C("btn-opt-chain",p=0.3)]},
 ]
+def X(prompt,response,tools,roles=None,suggested=False):
+  x={"prompt":prompt,"response":response,"tools":tools}
+  if roles: x["roles"]=roles
+  if suggested: x["suggested"]=True
+  return x
+# Ask Meridian (Agent Analytics). All companies and figures are simulated.
+exchanges=[
+ X("Summarize Northwind Systems last quarter","Northwind Systems reported quarterly revenue of $12.4B, up 14% year over year and ahead of the $12.1B consensus. Gross margin expanded 120 bps to 68.9%. Management raised full-year guidance to $49.5B to $50.2B.",["get_transcript","get_estimates","search_filings"],suggested=True),
+ X("Compare margins for NRTH and SLTE","Northwind runs a 68.4% gross margin and about 31% operating margin, versus 35.9% and 16% at Slate Industrial. Slate has added about 180 bps of operating margin over two years as services grow.",["get_fundamentals","compare_companies"],suggested=True),
+ X("Which holdings carry the most rate exposure?","Quanta Grid Utilities (5.5% weight) and Avalon Financial Group (7.4%) carry the most rate sensitivity, 12.9% of the portfolio combined. A 50 bp parallel rise in yields would cost an estimated 14 bps of return.",["get_portfolio_holdings","run_risk_model"],[PM,QA,FA],suggested=True),
+ X("Find dividend payers yielding above 3%","Three names yield above 3%: Brookstone Energy (3.9%), Quanta Grid Utilities (3.6%) and Marrowood Foods (3.2%). I set the screen up for you in the Screener.",["run_screen","get_dividend_history"],suggested=True),
+ X("What changed in consensus for {tkr} this week?","Consensus FY27 EPS for {tkr} moved up 1.8% this week on 4 revisions (3 up, 1 down). Revenue estimates were flat. The biggest change came after the investor day update on margins.",["get_estimates","get_revisions"],[RA,PM,IB]),
+ X("Build me a comp table for {tkr} vs peers on EV/EBITDA","Here is a 6-company comp set for {tkr}: median NTM EV/EBITDA 11.2x, {tkr} trades at 12.6x, a 12% premium. The premium narrowed from 18% three months ago. Open it in the Screener to export.",["get_peers","get_fundamentals","compare_companies"],[RA,IB]),
+ X("Who are the top holders of {tkr} and who added last quarter?","The top 5 holders own 21.4% of {tkr}. Seawall Capital added 2.9k shares (+22%) last quarter and Lakeshore Mutual Funds added 560. Granite Peak Advisors trimmed 840.",["get_ownership","get_holder_changes"],[IB,RA]),
+ X("Find mentions of pricing pressure in {tkr} earnings calls","3 of the last 4 {tkr} earnings calls mention pricing pressure, most recently in Q3 where the CFO tied it to promotional activity in two regions. Want the transcript excerpts?",["search_transcripts"],[RA,IB]),
+ X("Why did my portfolio underperform the benchmark last month?","Global Core Equity trailed the benchmark by 46 bps. Stock selection in Financials cost 31 bps (Avalon Financial Group) and an underweight in Energy cost 22 bps. Allocation to Technology added 9 bps.",["get_portfolio_holdings","run_attribution"],[PM,QA]),
+ X("Show factor exposures for Global Core Equity","The portfolio is tilted to Quality (+0.42) and Momentum (+0.18) and underweight Value (-0.31). Beta to the benchmark is 0.96. Rate sensitivity is concentrated in Utilities and Financials.",["run_risk_model"],[PM,QA]),
+ X("Backtest a low-volatility, high-yield screen over 5 years","A screen for the lowest beta quintile with yield above 2.5% returned 7.9% annualized over 5 years vs 9.4% for the benchmark, with 28% lower volatility and a max drawdown of 14%.",["run_screen","run_backtest"],[QA]),
+ X("Prep talking points on rate cuts for a retiree client","For a retiree client: rate cuts lower yields on new cash and CDs, support bond prices they already hold, and tend to help dividend payers. Their portfolio has 38% in fixed income with 4.1 years duration.",["get_portfolio_holdings","get_market_commentary"],[FA]),
+ X("Summarize today's market for my client meeting","Equities are up 0.6% led by Technology, the 10-year yield is down 6 bps to 4.12%, and oil is off 1.4%. Two of your client watchlist names report earnings this week: NRTH and MRWD.",["get_market_summary","get_watchlist"],[FA,TR,PM]),
+ X("What is implied volatility doing on {tkr} ahead of earnings?","30-day implied volatility on {tkr} is 38%, up from 29% a week ago, and the options market prices a 6.2% move on earnings. Historical average move is 4.8%.",["get_options_chain","get_implied_vol"],[TR]),
+ X("Export the last 8 quarters of {tkr} financials to Excel","I can't export directly. Open {tkr} in Company, choose Export to Excel, then pick a template. The export will include income statement, balance sheet and cash flow for 8 quarters.",["get_fundamentals"],[RA,PM,IB,QA]),
+ X("Which of my accounts hold {tkr}?","I can only see the Global Core Equity model portfolio in this demo, not individual client accounts. {tkr} is a 3.1% weight there.",["get_portfolio_holdings"],[FA,PM]),
+]
+agent={"agentId":"KzDk9_YKggPngr1IETREiGPwv7Q","models":["claude-sonnet-4-5","claude-sonnet-4-5","claude-haiku-4-5"],"url":"/factset#!/assistant","exchanges":exchanges}
 story={"story":"factset-meridian-demo","subscriptionId":"5805819337834496","appId":"Balboa Partner Sub (default app)",
  "seed":"fs-1","start":"2026-12-18","days":5,
  "population":{"size":150,"idPrefix":"fs-","holdoutPct":0.2,"visitsPerDay":[1,3],"accounts":accounts,"roles":roles},
+ "agent":agent,
  "guides":{"launch":"2026-12-21","items":{"export-template-tip":{"guideId":"","stepIds":[]}}},
  "trackEvents":["company_export","screen_run","assistant_prompt"],
  "pace":{"guided":0.7,"unguided":1.3},"keepGapsSeconds":20,"journeys":journeys}

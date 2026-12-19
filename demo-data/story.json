@@ -174,6 +174,201 @@
    }
   ]
  },
+ "agent": {
+  "agentId": "KzDk9_YKggPngr1IETREiGPwv7Q",
+  "models": [
+   "claude-sonnet-4-5",
+   "claude-sonnet-4-5",
+   "claude-haiku-4-5"
+  ],
+  "url": "/factset#!/assistant",
+  "exchanges": [
+   {
+    "prompt": "Summarize Northwind Systems last quarter",
+    "response": "Northwind Systems reported quarterly revenue of $12.4B, up 14% year over year and ahead of the $12.1B consensus. Gross margin expanded 120 bps to 68.9%. Management raised full-year guidance to $49.5B to $50.2B.",
+    "tools": [
+     "get_transcript",
+     "get_estimates",
+     "search_filings"
+    ],
+    "suggested": true
+   },
+   {
+    "prompt": "Compare margins for NRTH and SLTE",
+    "response": "Northwind runs a 68.4% gross margin and about 31% operating margin, versus 35.9% and 16% at Slate Industrial. Slate has added about 180 bps of operating margin over two years as services grow.",
+    "tools": [
+     "get_fundamentals",
+     "compare_companies"
+    ],
+    "suggested": true
+   },
+   {
+    "prompt": "Which holdings carry the most rate exposure?",
+    "response": "Quanta Grid Utilities (5.5% weight) and Avalon Financial Group (7.4%) carry the most rate sensitivity, 12.9% of the portfolio combined. A 50 bp parallel rise in yields would cost an estimated 14 bps of return.",
+    "tools": [
+     "get_portfolio_holdings",
+     "run_risk_model"
+    ],
+    "roles": [
+     "Portfolio Manager",
+     "Quantitative Analyst",
+     "Financial Advisor"
+    ],
+    "suggested": true
+   },
+   {
+    "prompt": "Find dividend payers yielding above 3%",
+    "response": "Three names yield above 3%: Brookstone Energy (3.9%), Quanta Grid Utilities (3.6%) and Marrowood Foods (3.2%). I set the screen up for you in the Screener.",
+    "tools": [
+     "run_screen",
+     "get_dividend_history"
+    ],
+    "suggested": true
+   },
+   {
+    "prompt": "What changed in consensus for {tkr} this week?",
+    "response": "Consensus FY27 EPS for {tkr} moved up 1.8% this week on 4 revisions (3 up, 1 down). Revenue estimates were flat. The biggest change came after the investor day update on margins.",
+    "tools": [
+     "get_estimates",
+     "get_revisions"
+    ],
+    "roles": [
+     "Buy-Side Research Analyst",
+     "Portfolio Manager",
+     "Investment Banking Associate"
+    ]
+   },
+   {
+    "prompt": "Build me a comp table for {tkr} vs peers on EV/EBITDA",
+    "response": "Here is a 6-company comp set for {tkr}: median NTM EV/EBITDA 11.2x, {tkr} trades at 12.6x, a 12% premium. The premium narrowed from 18% three months ago. Open it in the Screener to export.",
+    "tools": [
+     "get_peers",
+     "get_fundamentals",
+     "compare_companies"
+    ],
+    "roles": [
+     "Buy-Side Research Analyst",
+     "Investment Banking Associate"
+    ]
+   },
+   {
+    "prompt": "Who are the top holders of {tkr} and who added last quarter?",
+    "response": "The top 5 holders own 21.4% of {tkr}. Seawall Capital added 2.9k shares (+22%) last quarter and Lakeshore Mutual Funds added 560. Granite Peak Advisors trimmed 840.",
+    "tools": [
+     "get_ownership",
+     "get_holder_changes"
+    ],
+    "roles": [
+     "Investment Banking Associate",
+     "Buy-Side Research Analyst"
+    ]
+   },
+   {
+    "prompt": "Find mentions of pricing pressure in {tkr} earnings calls",
+    "response": "3 of the last 4 {tkr} earnings calls mention pricing pressure, most recently in Q3 where the CFO tied it to promotional activity in two regions. Want the transcript excerpts?",
+    "tools": [
+     "search_transcripts"
+    ],
+    "roles": [
+     "Buy-Side Research Analyst",
+     "Investment Banking Associate"
+    ]
+   },
+   {
+    "prompt": "Why did my portfolio underperform the benchmark last month?",
+    "response": "Global Core Equity trailed the benchmark by 46 bps. Stock selection in Financials cost 31 bps (Avalon Financial Group) and an underweight in Energy cost 22 bps. Allocation to Technology added 9 bps.",
+    "tools": [
+     "get_portfolio_holdings",
+     "run_attribution"
+    ],
+    "roles": [
+     "Portfolio Manager",
+     "Quantitative Analyst"
+    ]
+   },
+   {
+    "prompt": "Show factor exposures for Global Core Equity",
+    "response": "The portfolio is tilted to Quality (+0.42) and Momentum (+0.18) and underweight Value (-0.31). Beta to the benchmark is 0.96. Rate sensitivity is concentrated in Utilities and Financials.",
+    "tools": [
+     "run_risk_model"
+    ],
+    "roles": [
+     "Portfolio Manager",
+     "Quantitative Analyst"
+    ]
+   },
+   {
+    "prompt": "Backtest a low-volatility, high-yield screen over 5 years",
+    "response": "A screen for the lowest beta quintile with yield above 2.5% returned 7.9% annualized over 5 years vs 9.4% for the benchmark, with 28% lower volatility and a max drawdown of 14%.",
+    "tools": [
+     "run_screen",
+     "run_backtest"
+    ],
+    "roles": [
+     "Quantitative Analyst"
+    ]
+   },
+   {
+    "prompt": "Prep talking points on rate cuts for a retiree client",
+    "response": "For a retiree client: rate cuts lower yields on new cash and CDs, support bond prices they already hold, and tend to help dividend payers. Their portfolio has 38% in fixed income with 4.1 years duration.",
+    "tools": [
+     "get_portfolio_holdings",
+     "get_market_commentary"
+    ],
+    "roles": [
+     "Financial Advisor"
+    ]
+   },
+   {
+    "prompt": "Summarize today's market for my client meeting",
+    "response": "Equities are up 0.6% led by Technology, the 10-year yield is down 6 bps to 4.12%, and oil is off 1.4%. Two of your client watchlist names report earnings this week: NRTH and MRWD.",
+    "tools": [
+     "get_market_summary",
+     "get_watchlist"
+    ],
+    "roles": [
+     "Financial Advisor",
+     "Buy-Side Trader",
+     "Portfolio Manager"
+    ]
+   },
+   {
+    "prompt": "What is implied volatility doing on {tkr} ahead of earnings?",
+    "response": "30-day implied volatility on {tkr} is 38%, up from 29% a week ago, and the options market prices a 6.2% move on earnings. Historical average move is 4.8%.",
+    "tools": [
+     "get_options_chain",
+     "get_implied_vol"
+    ],
+    "roles": [
+     "Buy-Side Trader"
+    ]
+   },
+   {
+    "prompt": "Export the last 8 quarters of {tkr} financials to Excel",
+    "response": "I can't export directly. Open {tkr} in Company, choose Export to Excel, then pick a template. The export will include income statement, balance sheet and cash flow for 8 quarters.",
+    "tools": [
+     "get_fundamentals"
+    ],
+    "roles": [
+     "Buy-Side Research Analyst",
+     "Portfolio Manager",
+     "Investment Banking Associate",
+     "Quantitative Analyst"
+    ]
+   },
+   {
+    "prompt": "Which of my accounts hold {tkr}?",
+    "response": "I can only see the Global Core Equity model portfolio in this demo, not individual client accounts. {tkr} is a 3.1% weight there.",
+    "tools": [
+     "get_portfolio_holdings"
+    ],
+    "roles": [
+     "Financial Advisor",
+     "Portfolio Manager"
+    ]
+   }
+  ]
+ },
  "guides": {
   "launch": "2026-12-21",
   "items": {
@@ -435,6 +630,17 @@
     "Financial Advisor"
    ],
    "weight": 5,
+   "agent": {
+    "p": 0.3,
+    "turns": [
+     1,
+     2
+    ],
+    "react": {
+     "positive": 0.5,
+     "negative": 0.1
+    }
+   },
    "steps": [
     {
      "load": "/factset#!/home"
@@ -522,6 +728,16 @@
     "Investment Banking Associate"
    ],
    "weight": 2,
+   "agent": {
+    "turns": [
+     1,
+     3
+    ],
+    "react": {
+     "positive": 0.45,
+     "negative": 0.15
+    }
+   },
    "steps": [
     {
      "load": "/factset#!/home"

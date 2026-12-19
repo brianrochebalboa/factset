@@ -20,7 +20,7 @@ import { dirname, join } from 'node:path';
 import { rng, pick, weighted } from './rng.ts';
 import { chooseRules, type Catalog, type CatalogElement } from './tagging.ts';
 import {
-  Sequence, agentId, loadEvent, metaEvent, uiEvent, trackEvent, guideEvent, objectMetadataEvent, withFrustration, beaconOf, beaconRequest,
+  Sequence, agentId, agentEvent, loadEvent, metaEvent, uiEvent, trackEvent, guideEvent, objectMetadataEvent, withFrustration, beaconOf, beaconRequest,
   type AgentEvent, type EventContext, type PendoTarget, type FrustrationType,
 } from './pendo-wire.ts';
 
@@ -40,7 +40,11 @@ export interface Step {
   /** Run this step only with this probability, or only in guided or unguided sessions. */
   p?: number; only?: 'guided' | 'unguided';
 }
-export interface Journey { id: string; roles: string[]; weight: number; guide?: string; flag?: { key: string; value: boolean }; steps: Step[] }
+export interface Journey { id: string; roles: string[]; weight: number; guide?: string; flag?: { key: string; value: boolean }; steps: Step[];
+  /** Balboa change: an Ask Meridian conversation at the end of the session (Agent Analytics), with this probability. */
+  agent?: { p?: number; turns: [number, number]; react: { positive: number; negative: number } } }
+/** Balboa change: the agent the conversations belong to, and what visitors ask it. */
+export interface AgentStory { agentId: string; models: string[]; url: string; exchanges: { roles?: string[]; prompt: string; response: string; tools: string[]; suggested?: boolean }[] }
 export interface Story {
   story: string; subscriptionId: string; appId: string; seed: string; start: string; days: number; volume?: number;
   population: {
@@ -48,6 +52,7 @@ export interface Story {
     accounts: { id: string; name: string; share: number; visitRate: number; visitRateAfterLaunch?: number; flags?: Record<string, boolean>; metadata?: Record<string, unknown> }[];
     roles: { role: string; share: number; metadata?: Record<string, unknown> }[];
   };
+  agent?: AgentStory;
   guides?: { launch: string; items: Record<string, { guideId: string; stepIds: string[] }> };
   /** The only names that may be sent as track events. */
   trackEvents: string[];
@@ -57,7 +62,7 @@ export interface Story {
   journeys: Journey[];
 }
 interface Person { id: string; first: string; last: string; role: string; account: Story['population']['accounts'][number]; holdout: boolean; visitor: Record<string, unknown>; accountMeta: Record<string, unknown> }
-interface Planned { offsetMs: number; kind: 'meta' | 'load' | 'click' | 'focus' | 'change' | 'track' | 'guide' | 'object'; url: string; key?: string; name?: string; props?: Record<string, unknown>; frustration?: FrustrationType[]; guide?: { type: 'guideSeen' | 'guideAdvanced' | 'guideDismissed'; guideId: string; stepId: string; durationMs: number }; object?: Step['object'] }
+interface Planned { offsetMs: number; kind: 'meta' | 'load' | 'click' | 'focus' | 'change' | 'track' | 'guide' | 'object' | 'agent'; url: string; key?: string; name?: string; props?: Record<string, unknown>; frustration?: FrustrationType[]; guide?: { type: 'guideSeen' | 'guideAdvanced' | 'guideDismissed'; guideId: string; stepId: string; durationMs: number }; object?: Step['object'] }
 export interface Session { key: string; day: number; visitorId: string; accountId: string; journey: string; guided: boolean; completed: boolean; startFraction: number; durationMs: number; events: Planned[]; person: Person }
 
 const DAY = 86_400_000;
@@ -87,7 +92,7 @@ const split = (s: Split | undefined, guided: boolean) => s === undefined ? 0 : t
 const fill = (v: unknown, vars: Record<string, string>): unknown =>
   typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) : v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x, vars)])) : v;
 
-function planSession(story: Story, base: string, person: Person, j: Journey, guided: boolean, r: () => number, vars: Record<string, string>): { events: Planned[]; completed: boolean } {
+function planSession(story: Story, base: string, person: Person, j: Journey, guided: boolean, r: () => number, vars: Record<string, string>, agentSeed = ''): { events: Planned[]; completed: boolean } {
   const ev: Planned[] = [], pace = guided ? story.pace?.guided ?? 1 : story.pace?.unguided ?? 1, g = j.guide ? story.guides?.items[j.guide] : undefined;
   let t = 0, path = '/', completed = true;
   const url = () => base + path;
@@ -116,6 +121,26 @@ function planSession(story: Story, base: string, person: Person, j: Journey, gui
     }
     if (s.exit !== undefined && r() < split(s.exit, guided)) { completed = false; break; }
   }
+  // Balboa change: an Ask Meridian conversation, from its own random source so the rest of the plan (and sent.json keys) never move.
+  if (j.agent && story.agent && agentSeed) {
+    const ra = rng(agentSeed), a = story.agent, cfg = j.agent;
+    if (ra() < (cfg.p ?? 1)) {
+      const mine = a.exchanges.filter(x => !x.roles || x.roles.includes(person.role)), conv = 'conv_' + Math.floor(ra() * 36 ** 10).toString(36);
+      const turns = cfg.turns[0] + Math.floor(ra() * (cfg.turns[1] - cfg.turns[0] + 1)), model = pick(ra, a.models), at = base + a.url;
+      const used = new Set<number>(); let msg = 0; t += 1500;
+      for (let i = 0; i < turns && used.size < mine.length; i++) {
+        let n = Math.floor(ra() * mine.length); while (used.has(n)) n = (n + 1) % mine.length; used.add(n);
+        const x = mine[n], id = () => `msg_${conv.slice(5)}_${++msg}`, common = { agentId: a.agentId, conversationId: conv };
+        ev.push({ offsetMs: t, kind: 'agent', name: 'prompt', url: at, props: { ...common, messageId: id(), content: fill(x.prompt, vars), suggestedPrompt: !!x.suggested } });
+        t += Math.round(1200 + ra() * 2600);
+        const respId = id();
+        ev.push({ offsetMs: t, kind: 'agent', name: 'agent_response', url: at, props: { ...common, messageId: respId, content: fill(x.response, vars), agentModelUsed: [model], toolsUsed: x.tools } });
+        t += Math.round(6000 + ra() * 20000);
+        const roll = ra();
+        if (roll < cfg.react.positive + cfg.react.negative) { ev.push({ offsetMs: t, kind: 'agent', name: 'user_reaction', url: at, props: { ...common, messageId: respId, content: roll < cfg.react.positive ? 'positive' : 'negative' } }); t += 1500; }
+      }
+    }
+  }
   return { events: ev.sort((a, b) => a.offsetMs - b.offsetMs), completed };
 }
 
@@ -135,7 +160,7 @@ export function planDay(story: Story, catalog: Catalog, day: number): Session[] 
     for (let k = 0; k < visits; k++) {
       const j = weighted(r, mine, x => x.weight), guided = launched && !person.holdout && !!j.guide;
       const vars = { doc: `REC-${100000 + day * 2000 + n++}`, visitor: person.id, account: person.account.id, role: person.role, tkr: pick(r, TICKERS) }; // Balboa change: {tkr} = a ticker from the demo site
-      const made = planSession(story, base, person, j, guided, r, vars), durationMs = made.events.at(-1)!.offsetMs + 2000;
+      const made = planSession(story, base, person, j, guided, r, vars, `${story.seed}:agent:${day}:${person.id}:${k}`), durationMs = made.events.at(-1)!.offsetMs + 2000;
       // One person's sessions follow each other and never overlap: interleaved attempts would scramble funnels.
       const startFraction = Math.min(0.999, clock.at); clock.at += durationMs / (3 * 3_600_000) + 0.02 + r() * 0.15;
       out.push({ key: `${day}:${person.id}:${j.id}:${k}`, day, visitorId: person.id, accountId: person.account.id, journey: j.id, guided, completed: made.completed, startFraction, durationMs, events: made.events, person });
@@ -171,6 +196,7 @@ export function toWire(story: Story, catalog: Catalog, s: Session, startMs: numb
         return trackEvent(e.name!, time, c, e.props ?? {}, seq);
       case 'object': return objectMetadataEvent(time, c, e.object!, seq);
       case 'guide': return guideEvent(e.guide!.type, time, c, e.guide!, seq);
+      case 'agent': return agentEvent(e.name as 'prompt' | 'agent_response' | 'user_reaction', time, c, e.props ?? {}, seq);
       default: {
         const el = byKey.get(e.key!);
         if (!el) throw new Error(`Element "${e.key}" is not in the catalog`);
@@ -215,7 +241,11 @@ export async function send(story: Story, catalog: Catalog, sessions: Session[], 
   if (!opt.appKey) throw new Error('No app key. Put the demo app key in config.local.json.');
   if (opt.blocked.includes(opt.appKey)) throw new Error('Refusing to send: this app key is on the blocked list.');
   const sent: Record<string, number> = existsSync(opt.statePath) ? JSON.parse(readFileSync(opt.statePath, 'utf8')) : {};
-  const todo = sessions.filter(s => !(s.key in sent)), now = Date.now(), byVisitor = new Map<string, AgentEvent[]>();
+  // Balboa change: a session's Ask Meridian events are tracked under "<key>:agent", so a session sent before conversations existed
+  // gets only its conversation on a re-run, and nothing is sent twice.
+  const hasAgent = (s: Session) => s.events.some(e => e.kind === 'agent');
+  for (const s of sessions) if (s.key in sent && hasAgent(s) && !(`${s.key}:agent` in sent)) s.events = s.events.filter(e => e.kind === 'agent' || e.kind === 'meta');
+  const todo = sessions.filter(s => !(s.key in sent) || (hasAgent(s) && !(`${s.key}:agent` in sent))), now = Date.now(), byVisitor = new Map<string, AgentEvent[]>();
   for (const s of todo) {
     const start = Math.min(now - opt.windowMs + s.startFraction * opt.windowMs, now - s.durationMs - 1000);
     const list = byVisitor.get(s.visitorId) ?? [];
@@ -231,7 +261,7 @@ export async function send(story: Story, catalog: Catalog, sessions: Session[], 
       while (j < list.length && j - i < BATCH && list[j].browser_time - list[i].browser_time <= SPAN_MS) j++;
       const batch = list.slice(i, j), idle = gapCap && i > 0 ? Math.min(gapCap, Math.max(0, batch[0].browser_time - list[i - 1].browser_time)) : 0;
       if (i > 0) await pause(batch.at(-1)!.browser_time - batch[0].browser_time + 250 + idle);
-      for (const beacon of ['ptm', 'track', 'guide'] as const) {
+      for (const beacon of ['ptm', 'track', 'guide', 'agentic'] as const) {
         const evs = batch.filter(e => beaconOf(e) === beacon);
         if (!evs.length) continue;
         const req = await beaconRequest(beacon, opt.appKey, evs, Math.max(...evs.map(e => e.browser_time)));
@@ -249,7 +279,7 @@ export async function send(story: Story, catalog: Catalog, sessions: Session[], 
   };
   const queue = [...byVisitor.values()];
   await Promise.all(Array.from({ length: 400 }, async () => { for (let l = queue.shift(); l; l = queue.shift()) await sendVisitor(l); }));
-  for (const s of todo) sent[s.key] = now;
+  for (const s of todo) { sent[s.key] = sent[s.key] ?? now; if (hasAgent(s)) sent[`${s.key}:agent`] = now; }
   mkdirSync(dirname(opt.statePath), { recursive: true });
   writeFileSync(opt.statePath, JSON.stringify(sent, null, 1));
   return { sessions: todo.length, skippedAlreadySent: sessions.length - todo.length, eventsByType: totals };
@@ -277,7 +307,7 @@ if (process.argv[1]?.endsWith('injector.ts')) {
   for (const s of sessions) for (const e of s.events) { count[e.kind] = (count[e.kind] ?? 0) + 1; if (e.kind === 'track') tracks[e.name!] = (tracks[e.name!] ?? 0) + 1; }
   console.log(`Day ${day} (${new Date(Date.parse(story.start) + day * DAY).toISOString().slice(0, 10)}), story ${story.story}, subscription ${story.subscriptionId}, app ${story.appId}`);
   console.log(`${sessions.length} sessions from ${new Set(sessions.map(s => s.visitorId)).size} visitors`);
-  console.log('raw events:   ' + ['load', 'click', 'focus', 'change', 'meta', 'object', 'guide'].map(k => `${k} ${count[k] ?? 0}`).join(', '));
+  console.log('raw events:   ' + ['load', 'click', 'focus', 'change', 'meta', 'object', 'guide', 'agent'].map(k => `${k} ${count[k] ?? 0}`).join(', '));
   console.log('track events: ' + (Object.entries(tracks).map(([k, v]) => `${k} ${v}`).join(', ') || 'none') + `   (designated: ${story.trackEvents.join(', ') || 'none'})`);
   for (const j of story.journeys) for (const g of [false, true]) { const a = sessions.filter(s => s.journey === j.id && s.guided === g); if (a.length) console.log(`journey ${j.id} ${g ? 'guided  ' : 'unguided'}: ${a.length} attempts, ${Math.round(100 * a.filter(s => s.completed).length / a.length)}% complete`); }
   if (cmd === 'plan') { console.log('\nDry run only. Nothing was sent.'); process.exit(0); }
