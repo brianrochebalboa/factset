@@ -206,13 +206,13 @@
    "guide": "export-template-tip",
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "nav-screener"
     },
     {
-     "load": "/factset/#/screener"
+     "load": "/factset#!/screener"
     },
     {
      "wait": [
@@ -253,7 +253,7 @@
      "exit": 0.1
     },
     {
-     "load": "/factset/#/company/{tkr}"
+     "load": "/factset#!/company/{tkr}"
     },
     {
      "wait": [
@@ -340,7 +340,7 @@
    "weight": 3,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "type": "cmd-input",
@@ -350,7 +350,7 @@
      "click": "nav-company"
     },
     {
-     "load": "/factset/#/company/{tkr}"
+     "load": "/factset#!/company/{tkr}"
     },
     {
      "wait": [
@@ -391,13 +391,13 @@
    "weight": 4,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "nav-portfolio"
     },
     {
-     "load": "/factset/#/portfolio"
+     "load": "/factset#!/portfolio"
     },
     {
      "wait": [
@@ -437,13 +437,13 @@
    "weight": 5,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "ws-tab-watchlist"
     },
     {
-     "load": "/factset/#/home/watchlist"
+     "load": "/factset#!/home/watchlist"
     },
     {
      "wait": [
@@ -485,7 +485,7 @@
    "weight": 3,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "wait": [
@@ -524,13 +524,13 @@
    "weight": 2,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "nav-assistant"
     },
     {
-     "load": "/factset/#/assistant"
+     "load": "/factset#!/assistant"
     },
     {
      "wait": [
@@ -593,13 +593,13 @@
    "weight": 3,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "nav-screener"
     },
     {
-     "load": "/factset/#/screener"
+     "load": "/factset#!/screener"
     },
     {
      "type": "f-mcap"
@@ -649,13 +649,13 @@
    "weight": 1,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "nav-ownership"
     },
     {
-     "load": "/factset/#/ownership"
+     "load": "/factset#!/ownership"
     },
     {
      "type": "own-ticker",
@@ -689,13 +689,13 @@
    "weight": 0.6,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "nav-documents"
     },
     {
-     "load": "/factset/#/documents"
+     "load": "/factset#!/documents"
     },
     {
      "type": "doc-query"
@@ -727,13 +727,13 @@
    "weight": 0.5,
    "steps": [
     {
-     "load": "/factset/#/home"
+     "load": "/factset#!/home"
     },
     {
      "click": "nav-options"
     },
     {
-     "load": "/factset/#/options"
+     "load": "/factset#!/options"
     },
     {
      "type": "opt-ticker",

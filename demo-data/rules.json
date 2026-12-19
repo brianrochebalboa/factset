@@ -2,39 +2,39 @@
   "pages": [
     {
       "name": "Markets - Global Markets",
-      "rule": "//*/factset/#/home"
+      "rule": "//*/factset#!/home"
     },
     {
       "name": "Markets - My Watchlist",
-      "rule": "//*/factset/#/home/watchlist"
+      "rule": "//*/factset#!/home/watchlist"
     },
     {
       "name": "Company - Snapshot",
-      "rule": "//*/factset/#/company/*"
+      "rule": "//*/factset#!/company/*"
     },
     {
       "name": "Screening - Universal Screening",
-      "rule": "//*/factset/#/screener"
+      "rule": "//*/factset#!/screener"
     },
     {
       "name": "Portfolio Analytics - Overview",
-      "rule": "//*/factset/#/portfolio"
+      "rule": "//*/factset#!/portfolio"
     },
     {
       "name": "AI Assistant - Ask Meridian",
-      "rule": "//*/factset/#/assistant"
+      "rule": "//*/factset#!/assistant"
     },
     {
       "name": "Ownership - Company Summary",
-      "rule": "//*/factset/#/ownership"
+      "rule": "//*/factset#!/ownership"
     },
     {
       "name": "Document Search - Filings",
-      "rule": "//*/factset/#/documents"
+      "rule": "//*/factset#!/documents"
     },
     {
       "name": "Options - Strategy Builder",
-      "rule": "//*/factset/#/options"
+      "rule": "//*/factset#!/options"
     }
   ],
   "features": [

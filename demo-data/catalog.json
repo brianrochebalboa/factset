@@ -1,42 +1,42 @@
 {
- "appBaseUrl": "https://brianrochebalboa.github.io",
+ "appBaseUrl": "http://brianrochebalboa.github.io",
  "customAttribute": "data-pendo",
  "pages": [
   {
    "name": "Markets - Global Markets",
-   "path": "/factset/#/home"
+   "path": "/factset#!/home"
   },
   {
    "name": "Markets - My Watchlist",
-   "path": "/factset/#/home/watchlist"
+   "path": "/factset#!/home/watchlist"
   },
   {
    "name": "Company - Snapshot",
-   "path": "/factset/#/company/{ticker}"
+   "path": "/factset#!/company/{ticker}"
   },
   {
    "name": "Screening - Universal Screening",
-   "path": "/factset/#/screener"
+   "path": "/factset#!/screener"
   },
   {
    "name": "Portfolio Analytics - Overview",
-   "path": "/factset/#/portfolio"
+   "path": "/factset#!/portfolio"
   },
   {
    "name": "AI Assistant - Ask Meridian",
-   "path": "/factset/#/assistant"
+   "path": "/factset#!/assistant"
   },
   {
    "name": "Ownership - Company Summary",
-   "path": "/factset/#/ownership"
+   "path": "/factset#!/ownership"
   },
   {
    "name": "Document Search - Filings",
-   "path": "/factset/#/documents"
+   "path": "/factset#!/documents"
   },
   {
    "name": "Options - Strategy Builder",
-   "path": "/factset/#/options"
+   "path": "/factset#!/options"
   }
  ],
  "elements": [
@@ -1817,5 +1817,6 @@
   {
    "name": "pane_menu"
   }
- ]
+ ],
+ "_note": "Paths use Pendo's normalized form of this site's hash routes (pendo.getCurrentUrl() reports /factset#!/home for /factset/#/home), so page rules match both real and simulated visits."
 }
