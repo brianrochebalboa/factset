@@ -44,7 +44,7 @@ export interface Journey { id: string; roles: string[]; weight: number; guide?: 
   /** Balboa change: an Ask Meridian conversation at the end of the session (Agent Analytics), with this probability. */
   agent?: { p?: number; turns: [number, number]; react: { positive: number; negative: number } } }
 /** Balboa change: the agent the conversations belong to, and what visitors ask it. */
-export interface AgentStory { agentId: string; models: string[]; url: string; exchanges: { roles?: string[]; prompt: string; response: string; tools: string[]; suggested?: boolean }[] }
+export interface AgentStory { agentId: string; models: string[]; url: string; exchanges: { roles?: string[]; prompt: string; response: string; tools: string[]; suggested?: boolean; neg?: boolean }[] }
 export interface Story {
   story: string; subscriptionId: string; appId: string; seed: string; start: string; days: number; volume?: number;
   population: {
@@ -134,10 +134,12 @@ function planSession(story: Story, base: string, person: Person, j: Journey, gui
         ev.push({ offsetMs: t, kind: 'agent', name: 'prompt', url: at, props: { ...common, messageId: id(), content: fill(x.prompt, vars), suggestedPrompt: !!x.suggested } });
         t += Math.round(1200 + ra() * 2600);
         const respId = id();
-        ev.push({ offsetMs: t, kind: 'agent', name: 'agent_response', url: at, props: { ...common, messageId: respId, content: fill(x.response, vars), agentModelUsed: [model], toolsUsed: x.tools } });
+        ev.push({ offsetMs: t, kind: 'agent', name: 'agent_response', url: at, props: { ...common, messageId: respId, content: fill(x.response, vars), agentModelsUsed: [model], toolsUsed: x.tools } });
         t += Math.round(6000 + ra() * 20000);
         const roll = ra();
-        if (roll < cfg.react.positive + cfg.react.negative) { ev.push({ offsetMs: t, kind: 'agent', name: 'user_reaction', url: at, props: { ...common, messageId: respId, content: roll < cfg.react.positive ? 'positive' : 'negative' } }); t += 1500; }
+        // Balboa change: a reply where the agent can't help draws mostly negative reactions.
+        const pos = x.neg ? 0.05 : cfg.react.positive, neg = x.neg ? 0.6 : cfg.react.negative;
+        if (roll < pos + neg) { ev.push({ offsetMs: t, kind: 'agent', name: 'user_reaction', url: at, props: { ...common, messageId: respId, content: roll < pos ? 'positive' : 'negative' } }); t += 1500; }
       }
     }
   }

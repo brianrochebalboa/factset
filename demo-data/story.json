@@ -357,6 +357,55 @@
     ]
    },
    {
+    "prompt": "Give me a real-time quote and Level 2 book for {tkr}",
+    "response": "I don't have streaming or intraday data in this assistant. Prices here are end-of-day. Open {tkr} in Company or use the command bar for live quotes.",
+    "tools": [
+     "get_fundamentals"
+    ],
+    "neg": true,
+    "roles": [
+     "Buy-Side Trader",
+     "Portfolio Manager"
+    ]
+   },
+   {
+    "prompt": "Buy 5,000 shares of {tkr} at the market",
+    "response": "I can't place or route orders. I can show {tkr}'s recent volume and spread if that helps your execution.",
+    "tools": [],
+    "neg": true,
+    "roles": [
+     "Buy-Side Trader",
+     "Portfolio Manager"
+    ]
+   },
+   {
+    "prompt": "Build a full DCF model for {tkr} with 5-year projections",
+    "response": "I can't build a full DCF. I can pull consensus estimates and historical free cash flow for {tkr} that you could use as inputs.",
+    "tools": [
+     "get_estimates",
+     "get_fundamentals"
+    ],
+    "neg": true,
+    "roles": [
+     "Buy-Side Research Analyst",
+     "Investment Banking Associate",
+     "Quantitative Analyst"
+    ]
+   },
+   {
+    "prompt": "Pull the latest 13F for Harborview Partners",
+    "response": "I couldn't find a filer named Harborview Partners. Check the name or try the Ownership tab to search holders.",
+    "tools": [
+     "search_filings"
+    ],
+    "neg": true,
+    "roles": [
+     "Investment Banking Associate",
+     "Buy-Side Research Analyst",
+     "Portfolio Manager"
+    ]
+   },
+   {
     "prompt": "Which of my accounts hold {tkr}?",
     "response": "I can only see the Global Core Equity model portfolio in this demo, not individual client accounts. {tkr} is a 3.1% weight there.",
     "tools": [

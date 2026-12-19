@@ -884,7 +884,7 @@ function ask(q,suggested){
     S.lat+=latency;
     const body = hit ? hit.a : 'This demo assistant answers a set of sample questions about the simulated coverage universe. Try one of the suggested prompts.';
     const srcs = hit ? hit.src.map(s=>`<span class="src">${s}</span>`).join('') : '';
-    const respId=uid('msg'); trackAgent('agent_response',{messageId:respId,content:body,agentModelUsed:[AGENT_MODEL],toolsUsed:hit?hit.tools:[]});
+    const respId=uid('msg'); trackAgent('agent_response',{messageId:respId,content:body,agentModelsUsed:[AGENT_MODEL],toolsUsed:hit?hit.tools:[]});
     typing.innerHTML=`${body}<div class="meta">${srcs}<span class="num">${fmt(latency,1)}s</span>
       <button class="fb" id="fb-up-${id}" data-pendo="assistant-feedback-up" data-v="up">Helpful</button>
       <button class="fb" id="fb-down-${id}" data-pendo="assistant-feedback-down" data-v="down">Not helpful</button>

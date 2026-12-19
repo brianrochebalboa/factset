@@ -51,8 +51,9 @@ journeys=[
  {"id":"OPTIONS_STRATEGY","roles":[TR],"weight":0.5,"steps":[
    L(H),C("nav-options"),L(OP),T("opt-ticker",p=0.5),C("opt-strategy"),C("btn-build-strategy",exit=0.3),C("btn-opt-chain",p=0.3)]},
 ]
-def X(prompt,response,tools,roles=None,suggested=False):
+def X(prompt,response,tools,roles=None,suggested=False,neg=False):
   x={"prompt":prompt,"response":response,"tools":tools}
+  if neg: x["neg"]=True
   if roles: x["roles"]=roles
   if suggested: x["suggested"]=True
   return x
@@ -73,6 +74,10 @@ exchanges=[
  X("Summarize today's market for my client meeting","Equities are up 0.6% led by Technology, the 10-year yield is down 6 bps to 4.12%, and oil is off 1.4%. Two of your client watchlist names report earnings this week: NRTH and MRWD.",["get_market_summary","get_watchlist"],[FA,TR,PM]),
  X("What is implied volatility doing on {tkr} ahead of earnings?","30-day implied volatility on {tkr} is 38%, up from 29% a week ago, and the options market prices a 6.2% move on earnings. Historical average move is 4.8%.",["get_options_chain","get_implied_vol"],[TR]),
  X("Export the last 8 quarters of {tkr} financials to Excel","I can't export directly. Open {tkr} in Company, choose Export to Excel, then pick a template. The export will include income statement, balance sheet and cash flow for 8 quarters.",["get_fundamentals"],[RA,PM,IB,QA]),
+ X("Give me a real-time quote and Level 2 book for {tkr}","I don't have streaming or intraday data in this assistant. Prices here are end-of-day. Open {tkr} in Company or use the command bar for live quotes.",["get_fundamentals"],[TR,PM],neg=True),
+ X("Buy 5,000 shares of {tkr} at the market","I can't place or route orders. I can show {tkr}'s recent volume and spread if that helps your execution.",[],[TR,PM],neg=True),
+ X("Build a full DCF model for {tkr} with 5-year projections","I can't build a full DCF. I can pull consensus estimates and historical free cash flow for {tkr} that you could use as inputs.",["get_estimates","get_fundamentals"],[RA,IB,QA],neg=True),
+ X("Pull the latest 13F for Harborview Partners","I couldn't find a filer named Harborview Partners. Check the name or try the Ownership tab to search holders.",["search_filings"],[IB,RA,PM],neg=True),
  X("Which of my accounts hold {tkr}?","I can only see the Global Core Equity model portfolio in this demo, not individual client accounts. {tkr} is a 3.1% weight there.",["get_portfolio_holdings"],[FA,PM]),
 ]
 agent={"agentId":"KzDk9_YKggPngr1IETREiGPwv7Q","models":["claude-sonnet-4-5","claude-sonnet-4-5","claude-haiku-4-5"],"url":"/factset#!/assistant","exchanges":exchanges}
