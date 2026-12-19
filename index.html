@@ -244,9 +244,11 @@ nav.modules{background:#1A2232}
       <div class="avatar" id="avatar">PM</div>
       <select id="persona-select" data-pendo="persona-select" title="Demo persona">
         <option value="pm">Portfolio Manager</option>
-        <option value="analyst">Research Analyst</option>
-        <option value="advisor">Wealth Advisor</option>
-        <option value="quant">Quant Researcher</option>
+        <option value="analyst">Buy-Side Research Analyst</option>
+        <option value="trader">Buy-Side Trader</option>
+        <option value="advisor">Financial Advisor</option>
+        <option value="quant">Quantitative Analyst</option>
+        <option value="banker">Investment Banking Associate</option>
       </select>
     </div>
   </div>
@@ -535,24 +537,33 @@ nav.modules{background:#1A2232}
 /* ---------- Pendo configuration ---------- */
 const PENDO_API_KEY = '036ed65f-4a54-4885-8ed5-5a8dcdfc2c90'; // Balboa Partner Sub (public install key)
 const PENDO_CDN = 'https://cdn.pendo.io'; // EU subscriptions: https://cdn.eu.pendo.io
-/* Fictional buy-side firms. Every Pendo id here starts with fs- so the FactSet demo segments cleanly. */
+/* Fictional FactSet-style client firms. Every Pendo id starts with fs- so the demo segments cleanly.
+   segment mirrors FactSet's firm-type segments; asv = Annual Subscription Value (FactSet's revenue metric). */
 const ACCOUNTS = {
-  'fs-acct-harborline':  { id:'fs-acct-harborline',  name:'Harborline Capital',       firm_type:'Hedge Fund',       arr:1850000, seats:120, region:'North America', tier:'Enterprise' },
-  'fs-acct-crestmoor':   { id:'fs-acct-crestmoor',   name:'Crestmoor Asset Management', firm_type:'Asset Manager',  arr:3200000, seats:260, region:'North America', tier:'Enterprise' },
-  'fs-acct-alderbank':   { id:'fs-acct-alderbank',   name:'Alder Bank Wealth',        firm_type:'Wealth Manager',   arr:1400000, seats:180, region:'North America', tier:'Enterprise' },
-  'fs-acct-northgate':   { id:'fs-acct-northgate',   name:'Northgate Pension Fund',   firm_type:'Asset Owner',      arr:650000,  seats:40,  region:'North America', tier:'Professional' },
-  'fs-acct-veldtmark':   { id:'fs-acct-veldtmark',   name:'Veldtmark Partners',       firm_type:'Asset Manager',    arr:980000,  seats:75,  region:'EMEA',          tier:'Professional' },
-  'fs-acct-kiritsu':     { id:'fs-acct-kiritsu',     name:'Kiritsu Investments',      firm_type:'Hedge Fund',       arr:720000,  seats:50,  region:'APAC',          tier:'Professional' }
+  'fs-acct-crestmoor':  { id:'fs-acct-crestmoor',  name:'Crestmoor Asset Management', segment:'Institutional Buyside', firm_type:'Institutional Asset Manager', asv:3200000, seats_licensed:260, region:'Americas', renewal_quarter:'FY27 Q2', packages:'Workstation; Portfolio Analytics; Estimates; Ownership' },
+  'fs-acct-harborline': { id:'fs-acct-harborline', name:'Harborline Capital',          segment:'Institutional Buyside', firm_type:'Hedge Fund',                  asv:1850000, seats_licensed:120, region:'Americas', renewal_quarter:'FY27 Q1', packages:'Workstation; Estimates; Document Search; Options' },
+  'fs-acct-alderbank':  { id:'fs-acct-alderbank',  name:'Alder Bank Wealth',           segment:'Wealth',                firm_type:'Wealth Manager',              asv:1400000, seats_licensed:180, region:'Americas', renewal_quarter:'FY27 Q3', packages:'Workstation; Wealth Advisor Suite' },
+  'fs-acct-northgate':  { id:'fs-acct-northgate',  name:'Northgate Pension Fund',      segment:'Institutional Buyside', firm_type:'Asset Owner',                 asv:650000,  seats_licensed:40,  region:'Americas', renewal_quarter:'FY27 Q2', packages:'Workstation; Portfolio Analytics' },
+  'fs-acct-veldtmark':  { id:'fs-acct-veldtmark',  name:'Veldtmark Partners',          segment:'Institutional Buyside', firm_type:'Institutional Asset Manager', asv:980000,  seats_licensed:75,  region:'EMEA',     renewal_quarter:'FY27 Q4', packages:'Workstation; Portfolio Analytics; Ownership' },
+  'fs-acct-kestrelbay': { id:'fs-acct-kestrelbay', name:'Kestrel Bay Securities',      segment:'Dealmakers',            firm_type:'Investment Bank',             asv:1150000, seats_licensed:95,  region:'APAC',     renewal_quarter:'FY27 Q1', packages:'Workstation; Ownership; Document Search; Estimates' }
 };
 const PERSONAS = {
-  pm:      { id: 'fs-demo-pm-001',      initials: 'PM', role: 'Portfolio Manager', name: 'Morgan Ellis', account: 'fs-acct-crestmoor' },
-  analyst: { id: 'fs-demo-analyst-001', initials: 'RA', role: 'Research Analyst',  name: 'Riley Chen',   account: 'fs-acct-harborline' },
-  advisor: { id: 'fs-demo-advisor-001', initials: 'WA', role: 'Wealth Advisor',    name: 'Avery Brooks', account: 'fs-acct-alderbank' },
-  quant:   { id: 'fs-demo-quant-001',   initials: 'QR', role: 'Quant Researcher',  name: 'Sam Patel',    account: 'fs-acct-veldtmark' }
+  pm:      { id:'fs-demo-pm-001',      initials:'PM', role:'Portfolio Manager',              job_function:'Portfolio Management', seniority:'Senior',    name:'Morgan Ellis', account:'fs-acct-crestmoor' },
+  analyst: { id:'fs-demo-analyst-001', initials:'RA', role:'Buy-Side Research Analyst',      job_function:'Research',             seniority:'Mid-level', name:'Riley Chen',   account:'fs-acct-harborline' },
+  trader:  { id:'fs-demo-trader-001',  initials:'TR', role:'Buy-Side Trader',                job_function:'Trading',              seniority:'Mid-level', name:'Jordan Pike',  account:'fs-acct-harborline' },
+  advisor: { id:'fs-demo-advisor-001', initials:'FA', role:'Financial Advisor',              job_function:'Wealth Management',    seniority:'Senior',    name:'Avery Brooks', account:'fs-acct-alderbank' },
+  quant:   { id:'fs-demo-quant-001',   initials:'QA', role:'Quantitative Analyst',           job_function:'Quant Research',       seniority:'Mid-level', name:'Sam Patel',    account:'fs-acct-veldtmark' },
+  banker:  { id:'fs-demo-banker-001',  initials:'IB', role:'Investment Banking Associate',   job_function:'Banking',              seniority:'Junior',    name:'Casey Moreno', account:'fs-acct-kestrelbay' }
 };
 let persona = 'pm';
+/* Pendo identity: FactSet-style visitor and account metadata (all fictional). */
 const pendoIdentity = () => { const p = PERSONAS[persona], a = ACCOUNTS[p.account];
-  return { visitor: { id: p.id, full_name: p.name, role: p.role, firm: a.name, demo: 'factset' }, account: { ...a, demo: 'factset' } }; };
+  return {
+    visitor: { id: p.id, full_name: p.name, role: p.role, job_function: p.job_function, seniority: p.seniority,
+               firm_name: a.name, firm_segment: a.segment, platform: 'FactSet Web (demo)', demo_environment: 'factset' },
+    account: { id: a.id, name: a.name, segment: a.segment, firm_type: a.firm_type, asv: a.asv, seats_licensed: a.seats_licensed,
+               region: a.region, renewal_quarter: a.renewal_quarter, packages: a.packages, demo_environment: 'factset' }
+  }; };
 function loadPendo(){
   if(!PENDO_API_KEY) return;
   (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
