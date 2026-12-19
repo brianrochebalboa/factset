@@ -5,6 +5,9 @@ name: FactSet demo traffic
 on:
   schedule:
     - cron: "17 13 * * *"
+    # Backups in case GitHub skips a scheduled run; sent.json makes repeats send nothing.
+    - cron: "47 15 * * *"
+    - cron: "23 19 * * *"
   workflow_dispatch:
     inputs:
       day:
