@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Research Terminal (Demo)</title>
+<meta name="claude:search" content="A dark, dense financial research terminal mockup with multi-pane market grids, a yield curve, stacked price charts, a company snapshot, a screener, portfolio analytics and an AI research assistant. All companies and data are simulated. Built as a demo environment for product walkthroughs and in-app guides, similar to a market data workstation.">
+<!--
+  MERIDIAN RESEARCH TERMINAL, a demo environment for Pendo walkthroughs.
+  All companies, prices, news and analytics are simulated.
+
+  PENDO SETUP
+  1. Paste your Pendo app API key into PENDO_API_KEY below (search for it).
+  2. EU subscriptions: change PENDO_CDN to https://cdn.eu.pendo.io
+  3. Host this file on any https URL so the Visual Design Studio can load it.
+  Views live at hash routes (#/home, #/home/watchlist, #/company/NRTH,
+  #/screener, #/portfolio, #/assistant) so you can build page rules per view.
+  Key elements carry stable ids and data-pendo attributes for feature tagging.
+  Track events fire on export, screen runs, watchlist adds and assistant prompts.
+-->
+<style>
+:root{
+  --purple:#00A8F0; --green:#12A35C; --blue:#0D8ECB; --orange:#D07628; --red:#D63E4E;
+  --bg:#111622; --panel:#161D2A; --bar:#232C3B; --line:#2B3546; --row:#1C2432;
+  --ink:#E6EAF0; --muted:#8E99A8; --dim:#5D6878;
+  --up:#18C068; --down:#F04858; --blueL:#5CC3F5; --purpleL:#5CC3F5; --lime:#98C830;
+}
+*{box-sizing:border-box;font-weight:400;min-width:0}
+html,body{margin:0;height:100%}
+body{font-family:"Avenir Next LT Pro","Avenir Next","Avenir","Nunito Sans","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:12px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)}
+.app{display:grid;grid-template-rows:42px 30px 1fr 24px;height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header */
+header{display:flex;align-items:center;gap:14px;padding:0 12px;background:#232C3B;border-bottom:1px solid var(--line);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:8px;min-width:190px}
+.brand-name{font-size:14px;letter-spacing:.02em}
+.brand-sub{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.demo-tag{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--purpleL);border:1px solid var(--purple);border-radius:3px;padding:1px 5px}
+.cmd{flex:1;max-width:560px;position:relative}
+.cmd input{width:100%;height:26px;border:1px solid var(--line);border-radius:3px;background:#0E1420;padding:0 10px 0 26px;outline:none}
+.cmd input:focus{border-color:var(--purple);background:#1A2232}
+.cmd .prompt{position:absolute;left:9px;top:5px;color:var(--purpleL);font-family:ui-monospace,Menlo,monospace}
+.cmd-suggest{position:absolute;top:30px;left:0;right:0;background:#1A2232;border:1px solid var(--line);border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;max-height:300px;overflow:auto}
+.cmd-suggest div{padding:6px 10px;display:flex;justify-content:space-between;cursor:pointer}
+.cmd-suggest div:hover,.cmd-suggest div.active{background:#2A3547}
+.cmd-suggest span{color:var(--muted)}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{height:26px;min-width:26px;border:1px solid var(--line);background:#0E1420;border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px}
+.icon-btn:hover{border-color:var(--purple);color:var(--purpleL)}
+.badge{background:var(--orange);color:#fff;border-radius:8px;font-size:9px;padding:0 5px}
+.persona{display:flex;align-items:center;gap:6px}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px}
+.persona select{border:1px solid var(--line);border-radius:3px;height:26px;padding:0 6px;background:#0E1420}
+
+/* Module tabs */
+nav.modules{display:flex;align-items:stretch;background:var(--panel);border-bottom:1px solid var(--line);padding:0 8px;gap:2px;overflow-x:auto}
+.modules a{display:flex;align-items:center;padding:0 14px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.modules a:hover{color:var(--ink);background:#1C2535}
+.modules a.active{color:var(--ink);border-bottom-color:var(--purple);background:#1C2535}
+.modules .spacer{margin-left:auto;display:flex;align-items:center;color:var(--dim);font-size:11px;padding-right:6px}
+
+/* Main and views */
+main{overflow:hidden;position:relative}
+.view{display:none;height:100%;flex-direction:column}
+.view.active{display:flex}
+.subbar{display:flex;align-items:center;gap:2px;height:28px;padding:0 8px;background:#141B27;border-bottom:1px solid var(--line);flex:none}
+.subbar a,.subbar button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:3px;cursor:pointer;text-decoration:none}
+.subbar a:hover,.subbar button:hover{color:var(--ink)}
+.subbar a.on,.subbar button.on{background:#2A3547;color:var(--ink)}
+.subbar .title{color:var(--ink);padding-right:12px;margin-right:6px;border-right:1px solid var(--line)}
+.subbar .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.body{flex:1;overflow:auto;padding:6px}
+
+/* Panels */
+.panel{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.ptitle{height:22px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:var(--bar);border-bottom:1px solid var(--line);color:#C5CEDA;font-size:11px}
+.ptitle .gl{display:flex;gap:8px;color:var(--dim);font-family:ui-monospace,Menlo,monospace;font-size:10px}
+.pbody{flex:1;overflow:auto;min-height:0}
+.pad{padding:8px 10px}
+
+/* Global markets workspace */
+.mk{display:flex;flex-direction:column;gap:4px}
+.ws-grid{display:grid;gap:4px;flex:1;min-height:0;grid-template-columns:1.12fr 1.12fr 1fr;grid-template-rows:1.65fr 1fr}
+.ws-grid .p-idx{grid-column:1;grid-row:1}
+.ws-grid .p-cmd{grid-column:2;grid-row:1}
+.ws-grid .p-spr{grid-column:1;grid-row:2}
+.ws-grid .p-yc{grid-column:2;grid-row:2}
+.ws-grid .p-sec{grid-column:3;grid-row:2}
+.ws-grid .charts{grid-column:3;grid-row:1;display:grid;grid-template-rows:1fr 1fr 1fr;gap:4px;min-height:0}
+.ticker{flex:none;height:24px;overflow:hidden;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center}
+.ticker .lbl{flex:none;background:var(--purple);color:#fff;height:100%;display:flex;align-items:center;padding:0 10px;font-size:11px}
+.ticker .track{flex:none;display:flex;gap:36px;white-space:nowrap;padding-left:24px;animation:scroll 90s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.ticker .track>span{flex:none}
+.ticker .track span b{color:var(--blueL);font-weight:400;margin-right:8px}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.chan{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#tb-indices tr:not(.grp),#tb-commodities tr:not(.grp){cursor:pointer}
+tr.linked td:first-child{box-shadow:inset 2px 0 0 var(--purpleL)}
+.ctx{position:fixed;z-index:30;background:#1A2232;border:1px solid #344052;box-shadow:0 10px 30px rgba(0,0,0,.6);min-width:190px;padding:4px 0;display:none}
+.ctx div{padding:5px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:16px;position:relative}
+.ctx div:hover{background:var(--purple);color:#fff}
+.ctx hr{border:0;border-top:1px solid #2E3A4C;margin:4px 0}
+.ctx .sub{display:none;position:absolute;left:100%;top:-5px;background:#1A2232;border:1px solid #344052;min-width:140px;padding:4px 0}
+.ctx div:hover>.sub{display:block}
+.ctx .muted{color:var(--muted)}
+.cmd-suggest .cat{font-size:10px;color:var(--dim);margin-left:10px}
+.chead{display:flex;gap:10px;align-items:baseline;padding:4px 8px 0;font-size:11px}
+.chead .lv{font-size:13px}
+.chart-wrap{flex:1;min-height:0;position:relative}
+svg.chart{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* Tables */
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;color:var(--muted);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel);z-index:1}
+th:first-child,td:first-child{text-align:left}
+th.sortable{cursor:pointer} th.sortable:hover{color:var(--purpleL)}
+td{padding:3px 6px;border-bottom:1px solid var(--row);text-align:right;white-space:nowrap}
+tr.grp td{color:var(--blueL);background:#121925;padding-top:5px;font-size:11px}
+tbody tr.click{cursor:pointer}
+tbody tr:not(.grp):hover{background:#1E2838}
+tbody tr.sel{background:#12324A}
+.pill{display:inline-block;min-width:52px;padding:0 5px;border-radius:2px;color:#fff;text-align:right}
+.pill.up{background:var(--green)} .pill.down{background:var(--red)}
+.tkr{color:var(--blueL);text-decoration:none;letter-spacing:.03em}
+.tkr:hover{text-decoration:underline}
+.cname{color:var(--muted)}
+.flash-up{animation:fu 1s} .flash-down{animation:fd 1s}
+@keyframes fu{0%{background:rgba(9,128,72,.55)}100%{background:transparent}}
+@keyframes fd{0%{background:rgba(170,39,44,.55)}100%{background:transparent}}
+
+/* Controls */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.seg button{border:0;background:#0E1420;padding:2px 8px;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--purple);color:#fff}
+.btn{border:1px solid var(--line);background:#1A2232;border-radius:3px;padding:4px 10px;cursor:pointer}
+.btn:hover{border-color:var(--purple);color:var(--purpleL)}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.primary:hover{background:#33BBF3;color:#fff}
+
+/* Watchlist workspace */
+.wl-grid{display:grid;gap:4px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:300px auto;min-height:100%}
+.news-item{padding:7px 10px;border-bottom:1px solid var(--row);display:flex;gap:10px}
+.news-time{color:var(--muted);min-width:38px}
+.news-tag{font-size:10px;color:var(--blueL);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid #1E6A8E;background:#0E2A3A;color:var(--purpleL);border-radius:12px;padding:4px 9px;cursor:pointer;font-size:11px;text-align:left}
+.chip:hover{background:var(--purple);color:#fff}
+
+/* Company */
+.co-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);margin-bottom:4px;flex-wrap:wrap}
+.co-head h1{font-size:18px;margin:2px 0 0}
+.co-sector{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.co-price{font-size:24px}
+.co-actions{display:flex;gap:6px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line)}
+.kv div{background:var(--panel);padding:7px 9px}
+.kv .k{font-size:10px;color:var(--muted)}
+.kv .v{font-size:14px;margin-top:2px}
+.g2{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bar-row{display:grid;grid-template-columns:150px 1fr 54px;align-items:center;gap:10px;padding:4px 0}
+.bar-track{height:8px;background:#232D3D;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:4px}
+
+/* Screener */
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.filters label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted)}
+.filters select,.filters input{height:26px;border:1px solid var(--line);border-radius:3px;padding:0 6px;background:#0E1420;color:var(--ink)}
+
+/* Portfolio */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.tile{background:var(--panel);border:1px solid var(--line);padding:7px 10px}
+.tile .lbl{font-size:10px;color:var(--muted)}
+.tile .val{font-size:16px;margin-top:2px}
+.legend{display:flex;gap:12px;font-size:10px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:2px;margin-right:5px;vertical-align:middle}
+
+/* Assistant */
+.chat{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:4px;height:100%}
+.chat-main{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);min-height:0}
+.msgs{flex:1;overflow:auto;padding:12px}
+.msg{max-width:80%;margin-bottom:12px;line-height:1.5;font-size:13px}
+.msg.user{margin-left:auto;background:var(--purple);color:#fff;padding:7px 11px;border-radius:8px 8px 2px 8px}
+.msg.bot{background:#1A2232;border:1px solid var(--line);padding:9px 12px;border-radius:8px 8px 8px 2px}
+.msg .meta{font-size:11px;color:var(--muted);margin-top:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.src{font-size:10px;border:1px solid var(--line);background:#121925;border-radius:9px;padding:1px 7px;color:var(--blueL)}
+.fb{border:1px solid var(--line);background:#121925;border-radius:3px;cursor:pointer;padding:1px 7px;color:var(--muted)}
+.fb:hover,.fb.on{border-color:var(--purple);color:var(--purpleL)}
+.typing{color:var(--muted);font-style:italic}
+.composer{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.composer input{flex:1;height:30px;border:1px solid var(--line);border-radius:3px;padding:0 10px;outline:none;background:#0E1420}
+.composer input:focus{border-color:var(--purple)}
+
+footer{display:flex;align-items:center;gap:16px;padding:0 12px;background:#232C3B;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+footer .dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px}
+footer .sp{margin-left:auto}
+.toast{position:fixed;bottom:36px;right:16px;background:#2A3547;border:1px solid var(--line);color:#fff;padding:8px 12px;border-radius:4px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:none}
+@media (max-width:1100px){
+  body{overflow:auto}.app{height:auto;min-height:100vh}main{overflow:visible}.view{height:auto}
+  .ws-grid{grid-template-columns:1fr;grid-template-rows:none;flex:none}.ws-grid>*{grid-column:auto!important;grid-row:auto!important}
+  .ws-grid .panel{height:320px}.ws-grid .charts{grid-template-rows:200px 200px 200px}
+  .wl-grid,.g2,.chat{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}.kv{grid-template-columns:repeat(2,1fr)}
+  .chat{height:auto}.chat-main{height:520px}
+}
+
+/* FactSet-style reskin overrides (colors only; remove this block plus the palette above to return to Balboa colors) */
+.btn.primary,.btn.primary:hover,.seg button.on,.msg.user,.ticker .lbl,.ctx div:hover,.chip:hover,.avatar{color:#06121C}
+.modules a.active{border-bottom-color:#00A8F0}
+nav.modules{background:#1A2232}
+.pill.up{background:#12A35C} .pill.down{background:#D63E4E}
+.ticker .lbl{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header id="app-header">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#E4E4E7" stroke-width="2"/><path d="M13 2v22" stroke="#98C830" stroke-width="2"/><path d="M5 9c5 2 11 2 16 0M5 17c5-2 11-2 16 0" fill="none" stroke="#E4E4E7" stroke-width="1.4"/></svg>
+    <div><div class="brand-name">Meridian</div><div class="brand-sub">Research Terminal</div></div>
+    <span class="demo-tag">Demo</span>
+  </div>
+  <div class="cmd" data-pendo="command-bar">
+    <span class="prompt">&gt;</span>
+    <input id="cmd-input" autocomplete="off" placeholder="Ticker or command: NRTH, SCRN, PORT, ASK   ( / to focus )">
+    <div class="cmd-suggest" id="cmd-suggest"></div>
+  </div>
+  <div class="hdr-right">
+    <button class="icon-btn" id="btn-alerts" data-pendo="alerts" title="Alerts">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+      <span class="badge">3</span>
+    </button>
+    <button class="icon-btn" id="help-launcher" data-pendo="help-launcher" title="Help and resources">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+      Help
+    </button>
+    <div class="persona">
+      <div class="avatar" id="avatar">PM</div>
+      <select id="persona-select" data-pendo="persona-select" title="Demo persona">
+        <option value="pm">Portfolio Manager</option>
+        <option value="analyst">Research Analyst</option>
+        <option value="advisor">Wealth Advisor</option>
+        <option value="quant">Quant Researcher</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<nav class="modules" id="nav-modules">
+  <a href="#/home" id="nav-home" data-route="home">Markets</a>
+  <a href="#/company/NRTH" id="nav-company" data-route="company">Company</a>
+  <a href="#/screener" id="nav-screener" data-route="screener">Screening</a>
+  <a href="#/portfolio" id="nav-portfolio" data-route="portfolio">Portfolio Analytics</a>
+  <a href="#/assistant" id="nav-assistant" data-route="assistant">AI Assistant</a>
+  <a href="#/ownership" id="nav-ownership" data-route="ownership">Ownership</a>
+  <a href="#/documents" id="nav-documents" data-route="documents">Document Search</a>
+  <a href="#/options" id="nav-options" data-route="options">Options</a>
+  <span class="spacer" id="route-label"></span>
+</nav>
+
+<main id="main">
+
+  <!-- HOME / MARKETS -->
+  <section class="view" id="view-home" data-view="home">
+    <div class="subbar">
+      <span class="title">Workspaces</span>
+      <a href="#/home" id="ws-tab-markets" data-pendo="ws-markets">Global markets</a>
+      <a href="#/home/watchlist" id="ws-tab-watchlist" data-pendo="ws-watchlist">My watchlist</a>
+      <div class="right"><button class="btn" id="btn-add-pane" data-pendo="add-pane">Add pane</button><button class="btn" id="btn-save-workspace" data-pendo="save-workspace">Save workspace</button></div>
+    </div>
+    <div class="body mk" id="ws-markets">
+      <div class="ticker" id="news-ticker" data-pendo="news-ticker"><span class="lbl">Meridian Wire</span><div class="track" id="ticker-track"></div></div>
+      <div class="ws-grid">
+        <div class="panel p-idx" id="panel-indices" data-pendo="indices-grid">
+          <div class="ptitle"><span>Global indices</span><span class="gl">_ □ ×</span></div>
+          <div class="pbody"><table><thead><tr><th>Security</th><th>Last</th><th>Chg</th><th>% Chg</th><th>High</th><th>Low</th></tr></thead><tbody id="tb-indices"></tbody></table></div>
+        </div>
+        <div class="panel p-cmd" id="panel-commodities" data-pendo="commodities-grid">
+          <div class="ptitle"><span>Commodities and currencies</span><span class="gl">_ □ ×</span></div>
+          <div class="pbody"><table><thead><tr><th>Security</th><th>Last</th><th>Chg</th><th>% Chg</th><th>High</th><th>Low</th></tr></thead><tbody id="tb-commodities"></tbody></table></div>
+        </div>
+        <div class="panel p-spr" id="panel-spreads" data-pendo="bond-spreads">
+          <div class="ptitle"><span>10 year government bond spreads</span><span class="gl">_ □ ×</span></div>
+          <div class="pbody"><table><thead><tr><th>Country</th><th>Yield</th><th>Chg (bps)</th><th>Spread vs US</th></tr></thead><tbody id="tb-spreads"></tbody></table></div>
+        </div>
+        <div class="panel p-yc" id="panel-yield-curve" data-pendo="yield-curve">
+          <div class="ptitle"><span>US Treasury yield curve</span><span class="gl">_ □ ×</span></div>
+          <div class="chead legend"><span><i style="background:#2073A5"></i>Today</span><span><i style="background:#98C830"></i>1M ago</span><span><i style="background:#D07628"></i>6M ago</span><span><i style="background:#5CC08E"></i>1Y ago</span></div>
+          <div class="chart-wrap"><svg class="chart" id="yc-chart"></svg></div>
+        </div>
+        <div class="panel p-sec" id="panel-sectors" data-pendo="sector-performance">
+          <div class="ptitle"><span>US sector performance, today</span><span class="gl">_ □ ×</span></div>
+          <div class="chart-wrap"><svg class="chart" id="sec-chart"></svg></div>
+        </div>
+        <div class="charts">
+          <div class="panel" id="panel-chart-intraday" data-pendo="chart-intraday">
+            <div class="ptitle"><span>US Large Cap 500, intraday</span><span class="gl">_ □ ×</span></div>
+            <div class="chead" id="ch1-head"></div>
+            <div class="chart-wrap"><svg class="chart" id="ch1"></svg></div>
+          </div>
+          <div class="panel" id="panel-chart-1y" data-pendo="chart-1y">
+            <div class="ptitle"><span><span class="chan" style="background:#98C830"></span><span id="ch2-title">US Large Cap 500, 1 year</span></span><span class="gl">linked _ □ ×</span></div>
+            <div class="chead" id="ch2-head"></div>
+            <div class="chart-wrap"><svg class="chart" id="ch2"></svg></div>
+          </div>
+          <div class="panel" id="panel-chart-crude" data-pendo="chart-crude">
+            <div class="ptitle"><span>Crude Oil (WTI) with 50 day moving average</span><span class="gl">_ □ ×</span></div>
+            <div class="chead" id="ch3-head"></div>
+            <div class="chart-wrap"><svg class="chart" id="ch3"></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="body" id="ws-watchlist" style="display:none">
+      <div class="wl-grid">
+        <div class="panel" id="panel-home-chart">
+          <div class="ptitle"><span>Price</span><div class="seg" id="home-range" data-pendo="home-range"></div></div>
+          <div class="chead"><span id="home-chart-title" class="lv"></span><span id="home-chart-chg" class="num"></span></div>
+          <div class="chart-wrap"><svg class="chart" id="home-chart"></svg></div>
+        </div>
+        <div class="panel ask-card" id="panel-ask" data-pendo="ask-card">
+          <div class="ptitle"><span style="color:var(--purpleL)">Ask the research assistant</span></div>
+          <div class="pbody pad"><div class="chips" id="home-chips"></div></div>
+        </div>
+        <div class="panel" id="panel-watchlist" data-pendo="watchlist">
+          <div class="ptitle"><span>Watchlist</span><button class="btn" id="btn-edit-watchlist" style="padding:0 8px">Edit</button></div>
+          <div class="pbody"><table><thead><tr><th>Ticker</th><th>Last</th><th>% Chg</th><th>Mkt cap ($B)</th><th>P/E</th><th>Sector</th></tr></thead><tbody id="watchlist-body"></tbody></table></div>
+        </div>
+        <div class="panel" id="panel-news" data-pendo="news-feed">
+          <div class="ptitle"><span>Top news</span><button class="btn" id="btn-news-filter" style="padding:0 8px">Filter</button></div>
+          <div class="pbody" id="news-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPANY -->
+  <section class="view" id="view-company" data-view="company">
+    <div class="subbar" id="co-tabs">
+      <span class="title" id="co-subtitle">Company</span>
+      <button class="on" id="tab-overview" data-tab="overview">Overview</button>
+      <button id="tab-financials" data-tab="financials">Financials</button>
+      <button id="tab-estimates" data-tab="estimates">Estimates</button>
+    </div>
+    <div class="body">
+      <div class="co-head">
+        <div>
+          <div class="co-sector" id="co-sector"></div>
+          <h1><span id="co-name"></span> <span class="cname" id="co-ticker"></span></h1>
+          <div><span class="co-price num" id="co-price"></span> <span class="num" id="co-chg"></span></div>
+        </div>
+        <div class="co-actions">
+          <button class="btn" id="btn-add-watchlist" data-pendo="add-watchlist">Add to watchlist</button>
+          <button class="btn" id="btn-set-alert" data-pendo="set-alert">Set alert</button>
+          <button class="btn primary" id="btn-export" data-pendo="export">Export to Excel</button>
+        </div>
+      </div>
+      <div class="panel" id="export-panel" data-pendo="export-panel" style="display:none;margin-bottom:4px">
+        <div class="ptitle"><span>Export to Excel</span><button class="btn" id="btn-export-cancel" style="padding:0 8px">Cancel</button></div>
+        <div class="pad filters" style="grid-template-columns:repeat(2,minmax(0,240px)) auto">
+          <label>Data set<select id="export-dataset"><option>Snapshot and key statistics</option><option>Financials</option><option>Estimates</option></select></label>
+          <label>Excel template (required)<select id="export-template"><option value="">Choose a template</option><option value="standard">Standard model</option><option value="comps">Comps sheet</option><option value="raw">Raw data</option></select></label>
+          <button class="btn primary" id="btn-export-confirm" data-pendo="export-confirm" style="height:26px" disabled>Export</button>
+        </div>
+      </div>
+      <div id="co-overview" class="co-pane">
+        <div class="panel" style="height:280px;margin-bottom:4px">
+          <div class="ptitle"><span>Price performance</span><div class="seg" id="co-range" data-pendo="company-range"></div></div>
+          <div class="chart-wrap"><svg class="chart" id="co-chart"></svg></div>
+        </div>
+        <div class="g2">
+          <div class="panel"><div class="ptitle"><span>Key statistics</span></div><div class="kv" id="co-kv"></div></div>
+          <div class="panel"><div class="ptitle"><span>Business description</span></div><p id="co-desc" class="pad" style="line-height:1.6;margin:0;color:#C8D1DC;font-size:13px"></p></div>
+        </div>
+      </div>
+      <div id="co-financials" class="co-pane" style="display:none">
+        <div class="panel"><div class="ptitle"><span>Income statement ($B, fiscal year)</span><div class="seg" id="fin-period"><button class="on">Annual</button><button>Quarterly</button></div></div>
+          <table id="fin-table"></table></div>
+      </div>
+      <div id="co-estimates" class="co-pane" style="display:none">
+        <div class="g2">
+          <div class="panel"><div class="ptitle"><span>Consensus estimates</span></div><table id="est-table"></table></div>
+          <div class="panel"><div class="ptitle"><span>Analyst ratings</span></div><div id="ratings" class="pad"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENER -->
+  <section class="view" id="view-screener" data-view="screener">
+    <div class="subbar"><span class="title">Equity screening</span><button class="on">Universal screening</button><button id="btn-my-screens">My screens</button>
+      <div class="right"><button class="btn" id="btn-save-screen" data-pendo="save-screen">Save screen</button></div></div>
+    <div class="body">
+      <div class="panel" style="margin-bottom:4px" id="panel-filters" data-pendo="screen-filters">
+        <div class="ptitle"><span>Criteria</span></div>
+        <div class="pad filters">
+          <label>Sector<select id="f-sector"><option value="">All sectors</option></select></label>
+          <label>Min market cap ($B)<input id="f-mcap" type="number" value="0" min="0"></label>
+          <label>Max P/E<input id="f-pe" type="number" value="60" min="0"></label>
+          <label>Min dividend yield (%)<input id="f-dy" type="number" value="0" step="0.1" min="0"></label>
+          <label>Max beta<input id="f-beta" type="number" value="2" step="0.1" min="0"></label>
+          <button class="btn primary" id="btn-run-screen" data-pendo="run-screen" style="height:26px">Run screen</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ptitle"><span id="screen-count">Results</span><button class="btn" id="btn-export-screen" data-pendo="export-screen" style="padding:0 8px">Export</button></div>
+        <table><thead><tr>
+          <th class="sortable" data-k="t">Ticker</th><th class="sortable" data-k="s">Sector</th><th class="sortable" data-k="p">Last</th><th class="sortable" data-k="c">% Chg</th><th class="sortable" data-k="mc">Mkt cap ($B)</th><th class="sortable" data-k="pe">P/E</th><th class="sortable" data-k="dy">Div yield</th><th class="sortable" data-k="beta">Beta</th>
+        </tr></thead><tbody id="screen-body"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="view" id="view-portfolio" data-view="portfolio">
+    <div class="subbar"><span class="title">Global Core Equity</span><button class="on">Overview</button><button id="btn-port-risk">Risk</button><button id="btn-port-attr">Attribution</button>
+      <div class="right"><select class="btn" id="port-benchmark" data-pendo="benchmark-select"><option>US Large Cap 500</option><option>Global Equity Index</option></select><button class="btn" id="btn-run-attribution" data-pendo="run-attribution">Run attribution</button></div></div>
+    <div class="body">
+      <div class="tiles" id="port-tiles"></div>
+      <div class="g2" style="margin-bottom:4px">
+        <div class="panel" style="height:240px"><div class="ptitle"><span>Performance vs benchmark, 1 year</span><div class="legend"><span><i style="background:var(--purpleL)"></i>Portfolio</span><span><i style="background:#8B8B93"></i>Benchmark</span></div></div><div class="chart-wrap"><svg class="chart" id="port-chart"></svg></div></div>
+        <div class="panel"><div class="ptitle"><span>Sector weights</span></div><div id="sector-bars" class="pad"></div></div>
+      </div>
+      <div class="panel"><div class="ptitle"><span>Holdings</span></div>
+        <table><thead><tr><th>Ticker</th><th>Weight</th><th>Last</th><th>% Chg</th><th>Contribution (bps)</th><th>Beta</th></tr></thead><tbody id="holdings-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ASSISTANT -->
+  <section class="view" id="view-assistant" data-view="assistant">
+    <div class="subbar"><span class="title">Ask Meridian</span><span style="color:var(--muted)">AI research assistant</span>
+      <div class="right"><button class="btn" id="btn-new-chat" data-pendo="new-chat">New conversation</button></div></div>
+    <div class="body">
+      <div class="chat">
+        <div class="chat-main">
+          <div class="msgs" id="msgs"></div>
+          <div class="composer" data-pendo="assistant-composer">
+            <input id="assistant-input" placeholder="Ask about a company, a screen, or your portfolio">
+            <button class="btn primary" id="assistant-send" data-pendo="assistant-send">Send</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div class="panel"><div class="ptitle"><span>Suggested prompts</span></div><div class="pad chips" id="assistant-chips" style="flex-direction:column;align-items:flex-start"></div></div>
+          <div class="panel"><div class="ptitle"><span>Session</span></div>
+            <div class="kv" style="grid-template-columns:1fr 1fr">
+              <div><div class="k">Prompts</div><div class="v num" id="stat-prompts">0</div></div>
+              <div><div class="k">Avg response</div><div class="v num" id="stat-latency">0.0s</div></div>
+              <div><div class="k">Helpful</div><div class="v num" id="stat-up">0</div></div>
+              <div><div class="k">Not helpful</div><div class="v num" id="stat-down">0</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OWNERSHIP -->
+  <section class="view" id="view-ownership" data-view="ownership">
+    <div class="subbar"><span class="title">Ownership</span><button class="on">Company summary</button><button id="btn-own-holders">Holder summary</button>
+      <div class="right"><button class="btn" id="btn-own-export" data-pendo="ownership-export">Export</button></div></div>
+    <div class="body"><div class="panel"><div class="ptitle"><span>Institutional ownership</span></div>
+      <div class="pad filters" style="grid-template-columns:repeat(2,minmax(0,220px)) auto">
+        <label>Security<input id="own-ticker" value="NRTH"></label>
+        <label>Holder type<select id="own-type"><option>All holders</option><option>Mutual funds</option><option>Hedge funds</option><option>Pensions</option></select></label>
+        <button class="btn primary" id="btn-run-ownership" data-pendo="run-ownership" style="height:26px">Run report</button>
+      </div>
+      <table><thead><tr><th>Holder</th><th>% Out</th><th>Position (000)</th><th>Chg (000)</th></tr></thead><tbody id="own-body"></tbody></table></div></div>
+  </section>
+
+  <!-- DOCUMENT SEARCH -->
+  <section class="view" id="view-documents" data-view="documents">
+    <div class="subbar"><span class="title">Document Search</span><button class="on">Filings</button><button id="btn-doc-transcripts">Transcripts</button></div>
+    <div class="body"><div class="panel"><div class="ptitle"><span>Search filings and transcripts</span></div>
+      <div class="pad filters" style="grid-template-columns:minmax(0,1fr) minmax(0,180px) auto">
+        <label>Keywords<input id="doc-query" placeholder="e.g. guidance, buyback, margin"></label>
+        <label>Source<select id="doc-source"><option>All sources</option><option>10-K / 10-Q</option><option>Earnings transcripts</option><option>Press releases</option></select></label>
+        <button class="btn primary" id="btn-doc-search" data-pendo="doc-search" style="height:26px">Search</button>
+      </div>
+      <div id="doc-results"></div></div></div>
+  </section>
+
+  <!-- OPTIONS -->
+  <section class="view" id="view-options" data-view="options">
+    <div class="subbar"><span class="title">Options</span><button class="on">Strategy builder</button><button id="btn-opt-chain">Option chain</button></div>
+    <div class="body"><div class="panel"><div class="ptitle"><span>Strategy builder</span></div>
+      <div class="pad filters" style="grid-template-columns:repeat(3,minmax(0,200px)) auto">
+        <label>Underlying<input id="opt-ticker" value="NRTH"></label>
+        <label>Strategy<select id="opt-strategy"><option>Covered call</option><option>Protective put</option><option>Collar</option><option>Straddle</option></select></label>
+        <label>Expiry<select id="opt-expiry"><option>Jan 2027</option><option>Mar 2027</option><option>Jun 2027</option></select></label>
+        <button class="btn primary" id="btn-build-strategy" data-pendo="build-strategy" style="height:26px">Build strategy</button>
+      </div>
+      <div id="opt-result" class="pad" style="color:var(--muted)">Choose a strategy and build to see payoff details.</div></div></div>
+  </section>
+
+</main>
+
+<footer>
+  <span><span class="dot"></span>Real time (simulated)</span>
+  <span id="clock" class="num"></span>
+  <span>Demo environment. All companies and data are simulated.</span>
+  <span class="sp">Meridian Research Terminal</span>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+<div class="ctx" id="ctx-menu" data-pendo="pane-menu">
+  <div data-a="move">Move</div>
+  <div data-a="size">Size</div>
+  <div data-a="min">Minimize</div>
+  <div data-a="max">Maximize</div>
+  <hr>
+  <div data-a="rename">Rename title</div>
+  <div data-a="popout">Pop out to new window</div>
+  <div>Link group <span class="muted">›</span>
+    <div class="sub">
+      <div data-a="chan" data-c="#98C830">Purple group</div>
+      <div data-a="chan" data-c="#6FB1DB">Blue group</div>
+      <div data-a="chan" data-c="#D07628">Orange group</div>
+      <div data-a="chan" data-c="#5CC08E">Green group</div>
+      <div data-a="chan" data-c="">Off</div>
+    </div>
+  </div>
+  <div data-a="export">Export to Excel</div>
+  <hr>
+  <div data-a="close">Close</div>
+</div>
+
+<script>
+{
+/* ---------- Pendo configuration ---------- */
+const PENDO_API_KEY = '036ed65f-4a54-4885-8ed5-5a8dcdfc2c90'; // Balboa Partner Sub (public install key)
+const PENDO_CDN = 'https://cdn.pendo.io'; // EU subscriptions: https://cdn.eu.pendo.io
+/* Fictional buy-side firms. Every Pendo id here starts with fs- so the FactSet demo segments cleanly. */
+const ACCOUNTS = {
+  'fs-acct-harborline':  { id:'fs-acct-harborline',  name:'Harborline Capital',       firm_type:'Hedge Fund',       arr:1850000, seats:120, region:'North America', tier:'Enterprise' },
+  'fs-acct-crestmoor':   { id:'fs-acct-crestmoor',   name:'Crestmoor Asset Management', firm_type:'Asset Manager',  arr:3200000, seats:260, region:'North America', tier:'Enterprise' },
+  'fs-acct-alderbank':   { id:'fs-acct-alderbank',   name:'Alder Bank Wealth',        firm_type:'Wealth Manager',   arr:1400000, seats:180, region:'North America', tier:'Enterprise' },
+  'fs-acct-northgate':   { id:'fs-acct-northgate',   name:'Northgate Pension Fund',   firm_type:'Asset Owner',      arr:650000,  seats:40,  region:'North America', tier:'Professional' },
+  'fs-acct-veldtmark':   { id:'fs-acct-veldtmark',   name:'Veldtmark Partners',       firm_type:'Asset Manager',    arr:980000,  seats:75,  region:'EMEA',          tier:'Professional' },
+  'fs-acct-kiritsu':     { id:'fs-acct-kiritsu',     name:'Kiritsu Investments',      firm_type:'Hedge Fund',       arr:720000,  seats:50,  region:'APAC',          tier:'Professional' }
+};
+const PERSONAS = {
+  pm:      { id: 'fs-demo-pm-001',      initials: 'PM', role: 'Portfolio Manager', name: 'Morgan Ellis', account: 'fs-acct-crestmoor' },
+  analyst: { id: 'fs-demo-analyst-001', initials: 'RA', role: 'Research Analyst',  name: 'Riley Chen',   account: 'fs-acct-harborline' },
+  advisor: { id: 'fs-demo-advisor-001', initials: 'WA', role: 'Wealth Advisor',    name: 'Avery Brooks', account: 'fs-acct-alderbank' },
+  quant:   { id: 'fs-demo-quant-001',   initials: 'QR', role: 'Quant Researcher',  name: 'Sam Patel',    account: 'fs-acct-veldtmark' }
+};
+let persona = 'pm';
+const pendoIdentity = () => { const p = PERSONAS[persona], a = ACCOUNTS[p.account];
+  return { visitor: { id: p.id, full_name: p.name, role: p.role, firm: a.name, demo: 'factset' }, account: { ...a, demo: 'factset' } }; };
+function loadPendo(){
+  if(!PENDO_API_KEY) return;
+  (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
+    v=['initialize','identify','updateOptions','pageLoad','track'];for(w=0,x=v.length;w<x;++w)(function(m){
+    o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
+    y=e.createElement(n);y.async=!0;y.src=PENDO_CDN+'/agent/static/'+PENDO_API_KEY+'/pendo.js';
+    z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
+  window.pendo.initialize(pendoIdentity());
+}
+const track = (name, props) => { try{ if(window.pendo && pendo.track) pendo.track(name, props||{}); }catch(e){} };
+loadPendo();
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const fmt = (n,d=2) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = n => (n>0?'+':'')+fmt(n)+'%';
+const sgn = (n,d=2) => (n>0?'+':'')+fmt(n,d);
+const cls = n => n>=0?'up':'down';
+const dec = v => v<1?4:v<10?3:2;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function hash(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const RANGES = {'1D':78,'1M':22,'6M':126,'1Y':252,'5Y':260};
+function series(key, n, end, vol=0.014, drift=0.0004){
+  const r = rng(hash(key)); let v=100; const out=[v];
+  for(let i=1;i<n;i++){ v *= 1 + drift + (r()-0.5)*2*vol; out.push(v); }
+  const k = end/out[out.length-1]; return out.map(x=>x*k);
+}
+const sma = (a,w) => a.map((_,i)=>{ const s=a.slice(Math.max(0,i-w+1),i+1); return s.reduce((x,y)=>x+y,0)/s.length; });
+
+/* ---------- Simulated company data ---------- */
+const COMPANIES = [
+  {t:'NRTH',n:'Northwind Systems',s:'Technology',p:184.32,c:1.84,mc:412.6,pe:31.2,dy:0.6,eps:5.91,rev:48.2,gm:68.4,beta:1.21,
+   d:'Northwind Systems provides cloud infrastructure software and data platforms to large enterprises. Subscription revenue accounts for most sales, with growth driven by analytics and security workloads.'},
+  {t:'HLCN',n:'Halcyon Therapeutics',s:'Health Care',p:92.15,c:-0.72,mc:118.3,pe:22.4,dy:1.4,eps:4.11,rev:21.7,gm:74.1,beta:0.84,
+   d:'Halcyon Therapeutics develops and markets specialty medicines in immunology and oncology, with four late-stage programs in its pipeline.'},
+  {t:'BRKS',n:'Brookstone Energy',s:'Energy',p:61.08,c:-1.35,mc:96.4,pe:11.8,dy:3.9,eps:5.18,rev:64.9,gm:31.2,beta:1.08,
+   d:'Brookstone Energy explores for, produces and refines oil and natural gas, and is growing a renewable power segment across North America.'},
+  {t:'AVLN',n:'Avalon Financial Group',s:'Financials',p:47.66,c:0.41,mc:142.9,pe:12.6,dy:2.8,eps:3.78,rev:38.4,gm:0,beta:1.12,
+   d:'Avalon Financial Group operates commercial banking, wealth management and capital markets businesses serving institutions and individuals.'},
+  {t:'CDRP',n:'Cedar Peak Retail',s:'Consumer Discretionary',p:128.90,c:2.27,mc:74.2,pe:26.9,dy:0.9,eps:4.79,rev:52.3,gm:38.6,beta:1.31,
+   d:'Cedar Peak Retail runs outdoor and lifestyle stores and a fast-growing digital marketplace, with more than 900 locations.'},
+  {t:'SLTE',n:'Slate Industrial',s:'Industrials',p:213.44,c:0.58,mc:88.7,pe:19.3,dy:1.7,eps:11.06,rev:29.8,gm:35.9,beta:1.02,
+   d:'Slate Industrial manufactures automation equipment, motion control systems and aftermarket services for factories and logistics operators.'},
+  {t:'MRWD',n:'Marrowood Foods',s:'Consumer Staples',p:56.21,c:-0.18,mc:61.5,pe:18.1,dy:3.2,eps:3.11,rev:33.6,gm:34.4,beta:0.61,
+   d:'Marrowood Foods produces packaged foods and beverages sold through grocery, club and convenience channels in 40 countries.'},
+  {t:'QNTA',n:'Quanta Grid Utilities',s:'Utilities',p:73.92,c:0.12,mc:57.8,pe:17.4,dy:3.6,eps:4.25,rev:14.2,gm:42.7,beta:0.48,
+   d:'Quanta Grid Utilities generates and distributes electricity to 6 million customers and is investing heavily in grid modernization.'},
+  {t:'OPLN',n:'Opaline Media',s:'Communication Services',p:38.47,c:-2.04,mc:44.1,pe:24.7,dy:0.0,eps:1.56,rev:18.9,gm:52.3,beta:1.44,
+   d:'Opaline Media owns streaming, advertising and live events businesses, with a subscriber base of 82 million households.'},
+  {t:'KSTL',n:'Kestrel Materials',s:'Materials',p:104.60,c:0.95,mc:39.6,pe:15.2,dy:2.1,eps:6.88,rev:17.4,gm:29.8,beta:1.17,
+   d:'Kestrel Materials supplies specialty chemicals, coatings and engineered materials to construction, auto and electronics customers.'}
+];
+const BY = Object.fromEntries(COMPANIES.map(c=>[c.t,c]));
+const NEWS = [
+  {t:'09:42',tag:'NRTH',h:'Northwind Systems lifts full-year outlook on strong subscription demand'},
+  {t:'09:31',tag:'Macro',h:'Treasury yields edge lower ahead of central bank minutes'},
+  {t:'09:15',tag:'BRKS',h:'Brookstone Energy shares slip as crude extends weekly decline'},
+  {t:'08:58',tag:'HLCN',h:'Halcyon Therapeutics reports positive Phase 3 data in immunology program'},
+  {t:'08:40',tag:'CDRP',h:'Cedar Peak Retail holiday sales trend ahead of plan, says CFO'},
+  {t:'08:12',tag:'Sector',h:'Industrial automation orders rise for third straight month'}
+];
+const HOLDINGS = [['NRTH',9.8],['SLTE',8.1],['AVLN',7.4],['HLCN',6.9],['CDRP',6.2],['QNTA',5.5],['MRWD',5.1],['KSTL',4.8],['BRKS',4.2],['OPLN',3.0]];
+let WATCH = ['NRTH','HLCN','BRKS','AVLN','CDRP','SLTE','OPLN'];
+
+/* ---------- Simulated market data ---------- */
+const GROUPS = {
+  indices: [
+    ['Americas',[['US Large Cap 500',5982.4],['US Industrials 30',43870.3],['US Tech 100',21354.8],['US Small Cap 2000',2412.6],['Canada Composite',25140.2],['Brazil Composite',127420],['Mexico Composite',51210.4]]],
+    ['Europe',[['UK 100',8312.5],['Germany 40',20105.7],['France 40',7380.2],['Eurozone 50',4962.8],['Spain 35',11690.4],['Netherlands 25',884.6],['Switzerland 20',11720.9],['Sweden 30',2603.1]]],
+    ['Asia Pacific',[['Japan 225',39470.2],['Hong Kong 50',19860.5],['China A-Share 300',3942.7],['Australia 200',8290.4],['Korea Composite',2488.1],['India 50',24610.3],['Taiwan Weighted',22950.6],['Singapore 30',3801.2]]]
+  ],
+  commodities: [
+    ['Energy',[['Crude Oil (WTI)',70.12],['Brent Crude',73.84],['Natural Gas',3.412],['Heating Oil',2.231],['Gasoline (RBOB)',2.004]]],
+    ['Precious and base metals',[['Gold',2648.3],['Silver',30.42],['Copper',4.118],['Aluminum',2541],['Platinum',948.6]]],
+    ['Agriculture',[['Corn',4.42],['Wheat',5.51],['Soybeans',9.88],['Sugar No. 11',0.2134],['Coffee',3.12]]],
+    ['Currencies',[['EUR / USD',1.0642],['GBP / USD',1.2718],['USD / JPY',152.84],['USD / CHF',0.8921],['AUD / USD',0.6384],['USD / CAD',1.4231]]]
+  ]
+};
+const Q = {};
+Object.values(GROUPS).flat().forEach(([g,items])=>items.forEach(([n,v])=>{
+  const r=rng(hash(n)); const c=(r()-0.45)*2.4; const prev=v/(1+c/100);
+  Q[slug(n)]={n,v,c,prev,hi:Math.max(v,prev)*(1+r()*0.004),lo:Math.min(v,prev)*(1-r()*0.004),d:n.includes('/')?(v>100?2:4):dec(v)};
+}));
+const BONDS = [['United States',4.218],['Australia',4.402],['Canada',3.211],['France',3.102],['Germany',2.248],['Italy',3.512],['Japan',1.054],['Netherlands',2.612],['New Zealand',4.371],['Norway',3.648],['Spain',2.981],['Sweden',2.287],['Switzerland',0.412],['United Kingdom',4.512]];
+const MATS = ['1M','3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'];
+const CURVES = [
+  {c:'#2073A5',w:2,d:[4.32,4.35,4.30,4.22,4.18,4.15,4.16,4.19,4.22,4.48,4.42]},
+  {c:'#98C830',w:1.4,d:[4.40,4.42,4.37,4.28,4.22,4.18,4.18,4.21,4.25,4.50,4.45]},
+  {c:'#D07628',w:1.4,d:[5.38,5.40,5.31,5.02,4.61,4.42,4.30,4.31,4.33,4.58,4.49]},
+  {c:'#5CC08E',w:1.4,d:[5.52,5.48,5.37,5.05,4.42,4.20,4.01,4.00,3.98,4.27,4.11]}
+];
+
+/* ---------- Chart ---------- */
+function drawChart(svg, lines, opts={}){
+  const box = svg.getBoundingClientRect(); if(box.width<20||box.height<20) return;
+  const W = box.width, H = box.height;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const pad={l:6,r:52,t:8,b:opts.xLabels?18:6};
+  const all = lines.flatMap(l=>l.data); let mn=Math.min(...all), mx=Math.max(...all); const sp=(mx-mn)||1; mn-=sp*.06; mx+=sp*.06;
+  const n = lines[0].data.length;
+  const X = i => pad.l + i*(W-pad.l-pad.r)/(n-1);
+  const Y = v => pad.t + (1-(v-mn)/(mx-mn))*(H-pad.t-pad.b);
+  const ticks = H<130?3:4; let g='';
+  for(let i=0;i<=ticks;i++){ const v=mn+(mx-mn)*i/ticks, y=Y(v);
+    g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="#232D3D"/><text x="${W-pad.r+6}" y="${y+3}" font-size="10" fill="#7D8899">${fmt(v)}</text>`; }
+  if(opts.xLabels) opts.xLabels.forEach((t,i)=>{ g+=`<text x="${X(i)}" y="${H-4}" font-size="10" fill="#7D8899" text-anchor="middle">${t}</text>`; });
+  const gid='g'+Math.random().toString(36).slice(2,8);
+  lines.forEach((l,li)=>{
+    const d=l.data.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+    if(li===0 && l.area!==false){ g+=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.color}" stop-opacity=".28"/><stop offset="1" stop-color="${l.color}" stop-opacity="0"/></linearGradient></defs>`;
+      g+=`<path d="${d} L${X(n-1)} ${H-pad.b} L${X(0)} ${H-pad.b} Z" fill="url(#${gid})"/>`; }
+    g+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.w||1.6}" stroke-linejoin="round"/>`;
+    if(opts.dots) l.data.forEach((v,i)=>{ g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2" fill="${l.color}"/>`; });
+  });
+  g+=`<g class="hov" style="display:none"><line class="hl" y1="${pad.t}" y2="${H-pad.b}" stroke="#55627A" stroke-dasharray="3 3"/><circle class="hc" r="3.5" fill="#111622" stroke="${lines[0].color}" stroke-width="2"/><rect class="hb" rx="3" height="20" fill="#2A3547"/><text class="ht" font-size="10" fill="#fff"></text></g>`;
+  g+=`<rect class="ov" x="${pad.l}" y="0" width="${W-pad.l-pad.r}" height="${H}" fill="transparent"/>`;
+  svg.innerHTML=g;
+  const hov=svg.querySelector('.hov'), ov=svg.querySelector('.ov');
+  ov.onmousemove=e=>{ const rx=e.clientX-svg.getBoundingClientRect().left; let i=Math.round((rx-pad.l)/(W-pad.l-pad.r)*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    const v=lines[0].data[i], x=X(i), y=Y(v); hov.style.display='';
+    hov.querySelector('.hl').setAttribute('x1',x); hov.querySelector('.hl').setAttribute('x2',x);
+    hov.querySelector('.hc').setAttribute('cx',x); hov.querySelector('.hc').setAttribute('cy',y);
+    const txt=(opts.xLabels?opts.xLabels[i]+'  ':'')+fmt(v); const tw=txt.length*6.2+12; const bx=Math.min(Math.max(x-tw/2,pad.l),W-pad.r-tw); const by=y-28<0?y+8:y-28;
+    const hb=hov.querySelector('.hb'); hb.setAttribute('x',bx); hb.setAttribute('y',by); hb.setAttribute('width',tw);
+    const ht=hov.querySelector('.ht'); ht.setAttribute('x',bx+6); ht.setAttribute('y',by+13); ht.textContent=txt; };
+  ov.onmouseleave=()=>hov.style.display='none';
+}
+function rangeButtons(el, active, onPick){
+  el.innerHTML=Object.keys(RANGES).map(r=>`<button id="${el.id}-${r}" class="${r===active?'on':''}" data-r="${r}">${r}</button>`).join('');
+  el.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); onPick(b.dataset.r); };
+}
+
+/* ---------- Global markets workspace ---------- */
+const quoteRow = k => { const q=Q[k]; const ch=q.v-q.prev;
+  return `<tr id="q-${k}"><td>${q.n}</td><td class="num" id="q-${k}-v">${fmt(q.v,q.d)}</td><td class="num ${cls(ch)}" id="q-${k}-ch">${sgn(ch,q.d)}</td><td class="num"><span class="pill ${cls(q.c)}" id="q-${k}-c">${pct(q.c)}</span></td><td class="num cname">${fmt(q.hi,q.d)}</td><td class="num cname">${fmt(q.lo,q.d)}</td></tr>`; };
+function renderGrids(){
+  ['indices','commodities'].forEach(key=>{
+    $('#tb-'+key).innerHTML=GROUPS[key].map(([g,items])=>`<tr class="grp"><td colspan="6">${g}</td></tr>`+items.map(([n])=>quoteRow(slug(n))).join('')).join('');
+  });
+  const r=rng(7); const us=BONDS[0][1];
+  $('#tb-spreads').innerHTML=BONDS.map(([n,y])=>{ const ch=(r()-.5)*8; const s=(y-us)*100;
+    return `<tr><td>${n}</td><td class="num">${fmt(y,3)}%</td><td class="num ${cls(ch)}">${sgn(ch,1)}</td><td class="num ${n==='United States'?'cname':cls(s)}">${n==='United States'?'n/a':sgn(s,0)}</td></tr>`; }).join('');
+}
+function updateQuote(k, flashDir){
+  const q=Q[k]; const ch=q.v-q.prev; const v=$('#q-'+k+'-v'); if(!v) return;
+  v.textContent=fmt(q.v,q.d); v.classList.remove('flash-up','flash-down'); void v.offsetWidth; v.classList.add(flashDir);
+  const c=$('#q-'+k+'-ch'); c.textContent=sgn(ch,q.d); c.className='num '+cls(ch);
+  const p=$('#q-'+k+'-c'); p.textContent=pct(q.c); p.className='pill '+cls(q.c);
+}
+function chartHead(el, q, label){ const ch=q.v-q.prev; el.innerHTML=`<span class="lv num">${fmt(q.v,q.d)}</span><span class="num ${cls(ch)}">${sgn(ch,q.d)}</span><span class="num ${cls(q.c)}">${pct(q.c)}</span><span class="cname">${label}</span>`; }
+const SECTORS = [['Tech',1.42],['Comm Svcs',0.86],['Cons Disc',0.71],['Industrials',0.38],['Financials',0.22],['Materials',0.09],['Health Care',-0.14],['Staples',-0.31],['Real Estate',-0.47],['Utilities',-0.62],['Energy',-1.28]];
+function drawBars(svg, items){
+  const box=svg.getBoundingClientRect(); if(box.width<20||box.height<20) return;
+  const W=box.width, H=box.height; svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const pad={l:8,r:8,t:16,b:30}; const mx=Math.max(...items.map(i=>Math.abs(i[1])))*1.15;
+  const mid=pad.t+(H-pad.t-pad.b)/2, half=(H-pad.t-pad.b)/2, bw=(W-pad.l-pad.r)/items.length;
+  let g=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${mid}" y2="${mid}" stroke="#344052"/>`;
+  items.forEach(([n,v],i)=>{ const h=Math.abs(v)/mx*half, x=pad.l+i*bw+bw*0.18, w=bw*0.64, y=v>=0?mid-h:mid;
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" fill="${v>=0?'#098048':'#AA272C'}"><title>${n} ${pct(v)}</title></rect>`;
+    g+=`<text x="${x+w/2}" y="${v>=0?y-4:y+h+11}" font-size="9" fill="#B5BFCC" text-anchor="middle">${sgn(v)}</text>`;
+    g+=`<text x="${x+w/2}" y="${H-pad.b+14}" font-size="9" fill="#7D8899" text-anchor="middle" transform="rotate(-28 ${x+w/2} ${H-pad.b+14})">${n}</text>`; });
+  svg.innerHTML=g;
+}
+let linkedKey='us-large-cap-500';
+function renderLinked(){
+  const q=Q[linkedKey]; $('#ch2-title').textContent=q.n+', 1 year'; chartHead($('#ch2-head'),q,'Daily, 1 year');
+  drawChart($('#ch2'),[{data:series(linkedKey+'-1y',252,q.v,linkedKey.includes('-usd')||linkedKey.startsWith('usd')?0.004:0.010,0.0004),color:'#98C830'}]);
+  document.querySelectorAll('#tb-indices tr, #tb-commodities tr').forEach(tr=>tr.classList.toggle('linked',tr.id==='q-'+linkedKey));
+}
+['#tb-indices','#tb-commodities'].forEach(s=>$(s).addEventListener('click',e=>{ const tr=e.target.closest('tr[id^="q-"]'); if(!tr) return;
+  linkedKey=tr.id.slice(2); track('linked_chart_change',{security:Q[linkedKey].n}); renderLinked(); }));
+const TICKS=[...NEWS.map(n=>[n.t,n.h]),['09:48','Copper climbs to two-week high on supply concerns'],['09:36','Euro edges higher after stronger factory data'],['09:22','Asia Pacific stocks close mixed as tech gains offset energy'],['09:05','Gold steadies as traders weigh rate path']];
+$('#ticker-track').innerHTML=[...TICKS,...TICKS].map(([t,h])=>`<span><b class="num">${t}</b>${h}</span>`).join('');
+function renderMarketCharts(){
+  const spx=Q['us-large-cap-500'], wti=Q['crude-oil-wti'];
+  chartHead($('#ch1-head'),spx,'Intraday, 5 min'); chartHead($('#ch3-head'),wti,'Daily, 1 year');
+  drawChart($('#ch1'),[{data:series('spx-intra',78,spx.v,0.0016,0.00008),color:'#2073A5'}]);
+  renderLinked(); drawBars($('#sec-chart'),SECTORS);
+  const crude=series('wti-1y',252,wti.v,0.017,-0.0003);
+  drawChart($('#ch3'),[{data:crude,color:'#2073A5'},{data:sma(crude,50),color:'#D07628',area:false,w:1.4}]);
+  drawChart($('#yc-chart'),CURVES.map(c=>({data:c.d,color:c.c,w:c.w,area:false})),{xLabels:MATS,dots:true});
+}
+
+/* ---------- Watchlist workspace ---------- */
+let homeTicker='NRTH', homeRange='1Y';
+function renderWatch(flash={}){
+  $('#watchlist-body').innerHTML=WATCH.map(t=>{const c=BY[t];return `<tr data-t="${t}" class="click ${t===homeTicker?'sel':''}">
+    <td><a class="tkr" href="#/company/${t}">${t}</a> <span class="cname">${c.n}</span></td>
+    <td class="num ${flash[t]||''}">${fmt(c.p)}</td><td class="num"><span class="pill ${cls(c.c)}">${pct(c.c)}</span></td>
+    <td class="num">${fmt(c.mc,1)}</td><td class="num">${fmt(c.pe,1)}</td><td class="cname">${c.s}</td></tr>`;}).join('');
+}
+function renderHomeChart(){
+  const c=BY[homeTicker]; $('#home-chart-title').textContent=`${c.t}  ${c.n}`;
+  const el=$('#home-chart-chg'); el.textContent=`${fmt(c.p)}  ${pct(c.c)}`; el.className='num '+cls(c.c);
+  drawChart($('#home-chart'),[{data:series(c.t+homeRange,RANGES[homeRange],c.p),color:'#2073A5'}]);
+}
+$('#news-list').innerHTML=NEWS.map(x=>`<div class="news-item"><div class="news-time num">${x.t}</div><div><div class="news-tag">${x.tag}</div><div>${x.h}</div></div></div>`).join('');
+$('#watchlist-body').addEventListener('click',e=>{ if(e.target.closest('a')) return; const tr=e.target.closest('tr'); if(!tr) return; homeTicker=tr.dataset.t; renderWatch(); renderHomeChart(); });
+
+/* ---------- Company ---------- */
+let coTicker='NRTH', coRange='1Y';
+function renderCompany(t){
+  coTicker = BY[t]?t:'NRTH'; const c=BY[coTicker];
+  $('#co-subtitle').textContent=c.t; $('#co-sector').textContent=c.s; $('#co-name').textContent=c.n; $('#co-ticker').textContent=c.t;
+  $('#co-price').textContent=fmt(c.p); const ch=$('#co-chg'); ch.textContent=pct(c.c); ch.className='num '+cls(c.c);
+  $('#co-desc').textContent=c.d;
+  const r=rng(hash(c.t+'stats'));
+  const stats=[['Market cap ($B)',fmt(c.mc,1)],['P/E (NTM)',fmt(c.pe,1)],['EPS (TTM)',fmt(c.eps)],['Dividend yield',fmt(c.dy)+'%'],
+    ['Revenue ($B)',fmt(c.rev,1)],['Gross margin',c.gm?fmt(c.gm,1)+'%':'n/a'],['Beta',fmt(c.beta)],['52W range',fmt(c.p*(0.72+r()*.08))+' to '+fmt(c.p*(1.04+r()*.08))]];
+  $('#co-kv').innerHTML=stats.map(([k,v])=>`<div><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
+  const yrs=['FY2021','FY2022','FY2023','FY2024','FY2025'];
+  const rev=yrs.map((_,i)=>c.rev*Math.pow(0.9,4-i)*(0.97+r()*.06));
+  const gm=(c.gm||45)/100, opm=gm*0.45, nim=opm*0.78;
+  const rows=[['Revenue',rev],['Gross profit',rev.map(v=>v*gm)],['Operating income',rev.map(v=>v*opm)],['Net income',rev.map(v=>v*nim)],['EPS ($)',rev.map(v=>c.eps*v/c.rev)]];
+  $('#fin-table').innerHTML=`<thead><tr><th></th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,a])=>`<tr><td>${k}</td>${a.map(v=>`<td class="num">${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const est=[['Revenue ($B)',c.rev*1.08,c.rev*1.17],['EPS ($)',c.eps*1.1,c.eps*1.22],['Operating margin (%)',opm*100,opm*104],['Free cash flow ($B)',c.rev*nim*1.05,c.rev*nim*1.16]];
+  $('#est-table').innerHTML=`<thead><tr><th>Metric</th><th>FY2026E</th><th>FY2027E</th><th>Revisions (30D)</th></tr></thead><tbody>${est.map(([k,a,b])=>{const rv=(r()-.4)*3;return `<tr><td>${k}</td><td class="num">${fmt(a)}</td><td class="num">${fmt(b)}</td><td class="num ${cls(rv)}">${pct(rv)}</td></tr>`;}).join('')}</tbody>`;
+  const buy=Math.round(10+r()*14), hold=Math.round(4+r()*8), sell=Math.round(r()*4), tot=buy+hold+sell;
+  $('#ratings').innerHTML=[['Buy',buy,'#098048'],['Hold',hold,'#5F5F67'],['Sell',sell,'#AA272C']].map(([k,v,col])=>`<div class="bar-row"><div>${k}</div><div class="bar-track"><div class="bar-fill" style="width:${v/tot*100}%;background:${col}"></div></div><div class="num" style="text-align:right">${v}</div></div>`).join('')+
+    `<div style="margin-top:10px;color:var(--muted)">Mean target price <span class="num" style="color:var(--ink)">${fmt(c.p*(1.08+r()*.12))}</span> from ${tot} analysts</div>`;
+  requestAnimationFrame(renderCoChart);
+}
+function renderCoChart(){ const c=BY[coTicker]; drawChart($('#co-chart'),[{data:series(c.t+coRange,RANGES[coRange],c.p),color:'#00A8F0'}]); }
+$('#co-tabs').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+  $('#co-tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.co-pane').forEach(p=>p.style.display='none'); $('#co-'+b.dataset.tab).style.display='';
+  if(b.dataset.tab==='overview') renderCoChart(); };
+$('#btn-export').onclick=()=>{ $('#export-panel').style.display=''; $('#export-template').value=''; $('#btn-export-confirm').disabled=true; };
+$('#btn-export-cancel').onclick=()=>{ $('#export-panel').style.display='none'; };
+$('#export-template').onchange=e=>{ $('#btn-export-confirm').disabled=!e.target.value; };
+$('#btn-export-confirm').onclick=()=>{ const tpl=$('#export-template').value; if(!tpl) return;
+  track('company_export',{ticker:coTicker,format:'xlsx',template:tpl,dataset:$('#export-dataset').value});
+  $('#export-panel').style.display='none'; toast(`Exported ${coTicker} to Excel (${tpl})`); };
+$('#btn-add-watchlist').onclick=()=>{ if(!WATCH.includes(coTicker)) WATCH.push(coTicker); track('watchlist_add',{ticker:coTicker}); toast(`${coTicker} added to watchlist`); renderWatch(); };
+$('#btn-set-alert').onclick=()=>{ track('alert_created',{ticker:coTicker}); toast(`Price alert set for ${coTicker}`); };
+
+/* ---------- Screener ---------- */
+let sortK='mc', sortDir=-1;
+[...new Set(COMPANIES.map(c=>c.s))].sort().forEach(s=>$('#f-sector').insertAdjacentHTML('beforeend',`<option>${s}</option>`));
+function runScreen(log){
+  const f={s:$('#f-sector').value,mc:+$('#f-mcap').value||0,pe:+$('#f-pe').value||999,dy:+$('#f-dy').value||0,beta:+$('#f-beta').value||9};
+  const res=COMPANIES.filter(c=>(!f.s||c.s===f.s)&&c.mc>=f.mc&&c.pe<=f.pe&&c.dy>=f.dy&&c.beta<=f.beta);
+  res.sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*sortDir);
+  $('#screen-count').textContent=`Results, ${res.length} of ${COMPANIES.length}`;
+  $('#screen-body').innerHTML=res.map(c=>`<tr class="click" data-t="${c.t}"><td><a class="tkr" href="#/company/${c.t}">${c.t}</a> <span class="cname">${c.n}</span></td><td class="cname">${c.s}</td><td class="num">${fmt(c.p)}</td><td class="num"><span class="pill ${cls(c.c)}">${pct(c.c)}</span></td><td class="num">${fmt(c.mc,1)}</td><td class="num">${fmt(c.pe,1)}</td><td class="num">${fmt(c.dy)}%</td><td class="num">${fmt(c.beta)}</td></tr>`).join('');
+  if(log) track('screen_run',{...f,results:res.length});
+}
+$('#screen-body').onclick=e=>{ const tr=e.target.closest('tr'); if(tr) location.hash='#/company/'+tr.dataset.t; };
+$('#btn-run-screen').onclick=()=>runScreen(true);
+document.querySelectorAll('#view-screener th.sortable').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; sortDir = sortK===k ? -sortDir : -1; sortK=k; runScreen(false); });
+$('#btn-save-screen').onclick=()=>{ track('screen_saved'); toast('Screen saved to My screens'); };
+$('#btn-export-screen').onclick=()=>{ track('screen_export'); toast('Screen results exported'); };
+$('#btn-my-screens').onclick=()=>toast('You have 4 saved screens');
+
+/* ---------- Portfolio ---------- */
+function renderPortfolio(){
+  const ret=12.84, bench=10.21;
+  const tiles=[['Market value','$2.41B',null],['1Y return',pct(ret),ret],['Excess vs benchmark','+'+fmt((ret-bench)*100,0)+' bps',1],['Tracking error','3.12%',null],['Active share','68.4%',null]];
+  $('#port-tiles').innerHTML=tiles.map(([k,v,c])=>`<div class="tile"><div class="lbl">${k}</div><div class="val num ${c==null?'':cls(c)}">${v}</div></div>`).join('');
+  const sec={}; HOLDINGS.forEach(([t,w])=>sec[BY[t].s]=(sec[BY[t].s]||0)+w);
+  const mxw=Math.max(...Object.values(sec));
+  $('#sector-bars').innerHTML=Object.entries(sec).sort((a,b)=>b[1]-a[1]).map(([s,w])=>`<div class="bar-row"><div>${s}</div><div class="bar-track"><div class="bar-fill" style="width:${w/mxw*100}%"></div></div><div class="num" style="text-align:right">${fmt(w,1)}%</div></div>`).join('');
+  $('#holdings-body').innerHTML=HOLDINGS.map(([t,w])=>{const c=BY[t];const ctb=w*c.c;return `<tr class="click" data-t="${t}"><td><a class="tkr" href="#/company/${t}">${t}</a> <span class="cname">${c.n}</span></td><td class="num">${fmt(w,1)}%</td><td class="num">${fmt(c.p)}</td><td class="num"><span class="pill ${cls(c.c)}">${pct(c.c)}</span></td><td class="num ${cls(ctb)}">${sgn(ctb,1)}</td><td class="num">${fmt(c.beta)}</td></tr>`;}).join('');
+  requestAnimationFrame(()=>drawChart($('#port-chart'),[
+    {data:series('portfolio',252,100*(1+ret/100),0.009,0.0005),color:'#98C830'},
+    {data:series('benchmark',252,100*(1+bench/100),0.008,0.0004),color:'#8B8B93',area:false,w:1.3}]));
+}
+$('#holdings-body').onclick=e=>{ const tr=e.target.closest('tr'); if(tr) location.hash='#/company/'+tr.dataset.t; };
+$('#btn-run-attribution').onclick=()=>{ track('attribution_run',{benchmark:$('#port-benchmark').value}); toast('Attribution report queued'); };
+$('#btn-port-risk').onclick=()=>toast('Risk view: predicted beta 1.04, VaR 95% 1.8%');
+$('#btn-port-attr').onclick=()=>$('#btn-run-attribution').click();
+
+/* ---------- Ownership, Document Search, Options (lightly used modules) ---------- */
+const HOLDERS=[['Vanguard-style Index Trust',8.4,61200,1210],['Granite Peak Advisors',5.1,37100,-840],['Lakeshore Mutual Funds',3.9,28400,560],['Seawall Capital (HF)',2.2,16000,2900],['State Teachers Pension',1.8,13100,0]];
+function renderOwnership(){ $('#own-body').innerHTML=HOLDERS.map(([h,p,pos,ch])=>`<tr><td>${h}</td><td class="num">${fmt(p)}%</td><td class="num">${fmt(pos,0)}</td><td class="num ${cls(ch)}">${sgn(ch,0)}</td></tr>`).join(''); }
+$('#btn-run-ownership').onclick=()=>{ renderOwnership(); toast('Ownership report updated for '+$('#own-ticker').value.toUpperCase()); };
+$('#btn-own-export').onclick=()=>toast('Ownership report exported');
+$('#btn-own-holders').onclick=()=>toast('Holder summary (demo)');
+$('#btn-doc-search').onclick=()=>{ const q=$('#doc-query').value.trim()||'guidance';
+  $('#doc-results').innerHTML=['Northwind Systems Q3 earnings call transcript','Northwind Systems 10-Q, quarterly report','Slate Industrial investor day transcript'].map(t=>`<div class="news-item"><div class="news-tag">Match: ${q.replace(/</g,'&lt;')}</div><div>${t}</div></div>`).join(''); };
+$('#btn-doc-transcripts').onclick=()=>toast('Transcripts filter applied');
+$('#btn-build-strategy').onclick=()=>{ $('#opt-result').textContent=$('#opt-strategy').value+' on '+$('#opt-ticker').value.toUpperCase()+', '+$('#opt-expiry').value+': max gain $1,840, max loss $6,210, breakeven 178.50 (simulated)'; };
+$('#btn-opt-chain').onclick=()=>toast('Option chain (demo)');
+
+/* ---------- Assistant ---------- */
+const PROMPTS = [
+  'Summarize Northwind Systems last quarter',
+  'Compare margins for NRTH and SLTE',
+  'Which holdings carry the most rate exposure?',
+  'Find dividend payers yielding above 3%'
+];
+const ANSWERS = [
+  {k:['summar','northwind','nrth','quarter'], a:'Northwind Systems reported quarterly revenue of $12.4B, up 14% year over year and ahead of the $12.1B consensus. Gross margin expanded 120 bps to 68.9% as subscription mix rose. Management raised full-year revenue guidance to a range of $49.5B to $50.2B and flagged security workloads as the fastest-growing segment.', src:['Q3 earnings call transcript','Consensus estimates','10-Q filing']},
+  {k:['compare','margin','slte'], a:'Northwind Systems runs a 68.4% gross margin and roughly 31% operating margin, versus 35.9% and 16% at Slate Industrial. The gap reflects a software model against hardware manufacturing. Slate has expanded operating margin by about 180 bps over two years as aftermarket services grow, while Northwind margins have held steady.', src:['Company financials','Segment disclosures']},
+  {k:['rate','exposure','holding'], a:'Quanta Grid Utilities (5.5% weight) and Avalon Financial Group (7.4%) carry the most rate sensitivity in Global Core Equity. Together they make up 12.9% of the portfolio. A 50 bp parallel rise in yields would cost an estimated 14 bps of portfolio return, based on trailing 2-year sensitivity to the 10-year Treasury.', src:['Portfolio holdings','Risk model factor exposures']},
+  {k:['dividend','yield','3%','payer'], a:'Three names in the coverage universe yield above 3%: Brookstone Energy (3.9%), Quanta Grid Utilities (3.6%) and Marrowood Foods (3.2%). Avalon Financial Group falls just short at 2.8%. I set the screen up for you. Open it in the Screener to refine.', src:['Screening universe','Dividend history'], action:()=>{ $('#f-dy').value=3; }}
+];
+const S={prompts:0,lat:0,up:0,down:0};
+function addMsg(html, who){ const d=document.createElement('div'); d.className='msg '+who; d.innerHTML=html; $('#msgs').appendChild(d); $('#msgs').scrollTop=1e6; return d; }
+function updStats(){ $('#stat-prompts').textContent=S.prompts; $('#stat-latency').textContent=fmt(S.prompts?S.lat/S.prompts:0,1)+'s'; $('#stat-up').textContent=S.up; $('#stat-down').textContent=S.down; }
+function ask(q){
+  q=q.trim(); if(!q) return; $('#assistant-input').value='';
+  if(location.hash!=='#/assistant') location.hash='#/assistant';
+  addMsg(q.replace(/&/g,'&amp;').replace(/</g,'&lt;'),'user');
+  const typing=addMsg('<span class="typing">Researching...</span>','bot');
+  const ql=q.toLowerCase(); const hit=ANSWERS.find(a=>a.k.some(k=>ql.includes(k)));
+  const latency=1.2+Math.random()*1.4; const id='r'+(++S.prompts);
+  track('assistant_prompt',{prompt:q,matched:!!hit,persona:PERSONAS[persona].role});
+  setTimeout(()=>{
+    S.lat+=latency;
+    const body = hit ? hit.a : 'This demo assistant answers a set of sample questions about the simulated coverage universe. Try one of the suggested prompts.';
+    const srcs = hit ? hit.src.map(s=>`<span class="src">${s}</span>`).join('') : '';
+    typing.innerHTML=`${body}<div class="meta">${srcs}<span class="num">${fmt(latency,1)}s</span>
+      <button class="fb" id="fb-up-${id}" data-pendo="assistant-feedback-up" data-v="up">Helpful</button>
+      <button class="fb" id="fb-down-${id}" data-pendo="assistant-feedback-down" data-v="down">Not helpful</button>
+      ${hit&&hit.action?'<button class="btn" style="padding:1px 8px" id="open-screen-'+id+'">Open in Screener</button>':''}</div>`;
+    if(hit&&hit.action){ hit.action(); typing.querySelector('#open-screen-'+id).onclick=()=>{ location.hash='#/screener'; runScreen(true); }; }
+    typing.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{ if(b.parentElement.dataset.done) return; b.parentElement.dataset.done=1; b.classList.add('on'); S[b.dataset.v]++; track('assistant_feedback',{value:b.dataset.v,prompt:q}); updStats(); });
+    updStats();
+  }, latency*1000);
+}
+function greet(){ $('#msgs').innerHTML=''; addMsg(`Hi ${PERSONAS[persona].name.split(' ')[0]}. I can summarize earnings, compare companies, build screens and explain portfolio risk. What are you working on?`,'bot'); }
+const chipHTML = (p,i,pre)=>`<button class="chip" id="${pre}-prompt-${i+1}" data-pendo="${pre}-prompt">${p}</button>`;
+$('#home-chips').innerHTML=PROMPTS.map((p,i)=>chipHTML(p,i,'home')).join('');
+$('#assistant-chips').innerHTML=PROMPTS.map((p,i)=>chipHTML(p,i,'assistant')).join('');
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>ask(b.textContent));
+$('#assistant-send').onclick=()=>ask($('#assistant-input').value);
+$('#assistant-input').onkeydown=e=>{ if(e.key==='Enter') ask(e.target.value); };
+$('#btn-new-chat').onclick=()=>{ greet(); track('assistant_new_conversation'); };
+
+/* ---------- Command bar ---------- */
+const COMMANDS=[['HOME','Global markets workspace','#/home','Command'],['WL','My watchlist','#/home/watchlist','Command'],['SCRN','Equity screener','#/screener','Command'],['PORT','Portfolio analytics','#/portfolio','Command'],['ASK','AI research assistant','#/assistant','Command'],
+  ...COMPANIES.map(c=>[c.t,c.n,'#/company/'+c.t,'Equity']),
+  ...GROUPS.indices.flatMap(([,it])=>it.map(([n])=>[n.toUpperCase().replace(/\s+/g,'').slice(0,8),n,'link:'+slug(n),'Index'])),
+  ...GROUPS.commodities.flatMap(([g,it])=>it.map(([n])=>[n.toUpperCase().replace(/[^A-Z]/g,'').slice(0,8),n,'link:'+slug(n),g==='Currencies'?'Currency':'Commodity']))];
+const cmdIn=$('#cmd-input'), sug=$('#cmd-suggest'); let sugIdx=0, sugList=[];
+function showSug(){ const q=cmdIn.value.trim().toUpperCase(); if(!q){sug.style.display='none';return;}
+  sugList=COMMANDS.filter(([k,n])=>k.startsWith(q)||n.toUpperCase().includes(q)).slice(0,8); sugIdx=0;
+  if(!sugList.length) sugList=[['ASK','Ask the assistant: '+cmdIn.value,'ask']];
+  sug.innerHTML=sugList.map(([k,n,,cat],i)=>`<div class="${i===0?'active':''}" data-i="${i}"><span style="color:var(--ink)">${k}</span><span>${n.replace(/</g,'&lt;')}<span class="cat">${cat||''}</span></span></div>`).join(''); sug.style.display='block'; }
+function runCmd(i){ const c=sugList[i]; if(!c) return; track('command_bar',{query:cmdIn.value,target:c[0]});
+  if(c[2]==='ask') ask(cmdIn.value);
+  else if(c[2].startsWith('link:')){ linkedKey=c[2].slice(5); if(location.hash==='#/home'||!location.hash) renderLinked(); else location.hash='#/home'; }
+  else location.hash=c[2];
+  cmdIn.value=''; sug.style.display='none'; cmdIn.blur(); }
+cmdIn.oninput=showSug;
+cmdIn.onkeydown=e=>{ if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!sugList.length) return; sugIdx=(sugIdx+(e.key==='ArrowDown'?1:-1)+sugList.length)%sugList.length; sug.querySelectorAll('div').forEach((d,i)=>d.classList.toggle('active',i===sugIdx)); }
+  else if(e.key==='Enter') runCmd(sugIdx); else if(e.key==='Escape') sug.style.display='none'; };
+sug.onmousedown=e=>{ const d=e.target.closest('div[data-i]'); if(d) runCmd(+d.dataset.i); };
+cmdIn.onblur=()=>setTimeout(()=>sug.style.display='none',150);
+document.addEventListener('keydown',e=>{ if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); cmdIn.focus(); } });
+
+/* ---------- Header actions ---------- */
+$('#persona-select').onchange=e=>{ persona=e.target.value; $('#avatar').textContent=PERSONAS[persona].initials; greet();
+  try{ if(window.pendo && pendo.identify) pendo.identify(pendoIdentity()); }catch(err){}
+  toast('Signed in as '+PERSONAS[persona].name+', '+PERSONAS[persona].role); };
+$('#btn-alerts').onclick=()=>toast('3 alerts: NRTH above 180, BRKS below 62, OPLN volume spike');
+$('#help-launcher').onclick=()=>{ if(!PENDO_API_KEY) toast('Connect Pendo to show the Resource Center here'); };
+$('#fin-period').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; $('#fin-period').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); };
+$('#btn-edit-watchlist').onclick=()=>toast('Drag rows to reorder your watchlist');
+$('#btn-news-filter').onclick=()=>toast('Filter news by ticker, sector or source');
+$('#btn-add-pane').onclick=()=>{ track('workspace_add_pane'); toast('Choose a pane: quotes, chart, news or screen'); };
+$('#btn-save-workspace').onclick=()=>{ track('workspace_saved'); toast('Workspace saved'); };
+
+/* ---------- Pane context menu (right-click a pane title) ---------- */
+const ctx=$('#ctx-menu'); let ctxPanel=null;
+document.addEventListener('contextmenu',e=>{ const t=e.target.closest('.ptitle'); if(!t){ ctx.style.display='none'; return; }
+  e.preventDefault(); ctxPanel=t.closest('.panel'); ctx.style.display='block';
+  ctx.style.left=Math.min(e.clientX,innerWidth-200)+'px'; ctx.style.top=Math.min(e.clientY,innerHeight-280)+'px'; });
+document.addEventListener('click',e=>{ if(!e.target.closest('#ctx-menu')) ctx.style.display='none'; });
+ctx.onclick=e=>{ const d=e.target.closest('[data-a]'); if(!d||!ctxPanel) return; const a=d.dataset.a; const title=ctxPanel.querySelector('.ptitle>span');
+  track('pane_menu',{action:a,pane:ctxPanel.id});
+  if(a==='chan'){ let dot=title.querySelector('.chan'); if(!dot){ dot=document.createElement('span'); dot.className='chan'; title.prepend(dot); } dot.style.background=d.dataset.c||'transparent'; toast(d.dataset.c?'Linked to '+d.textContent.toLowerCase():'Link removed'); }
+  else if(a==='rename'){ const span=title.querySelector('span:not(.chan)')||title; span.contentEditable='true'; span.focus(); span.onblur=()=>span.contentEditable='false'; span.onkeydown=k=>{ if(k.key==='Enter'){ k.preventDefault(); span.blur(); } }; }
+  else if(a==='export') toast('Pane exported to Excel');
+  else if(a==='close') toast('Pane closed (demo keeps it in place)');
+  else toast(d.textContent.trim()+' (demo)');
+  ctx.style.display='none'; };
+
+/* ---------- Router ---------- */
+let curView='home', curWs='markets';
+function route(){
+  const h=location.hash||'#/home'; const parts=h.replace('#/','').split('/'); const v=parts[0]||'home';
+  const view=['home','company','screener','portfolio','assistant','ownership','documents','options'].includes(v)?v:'home';
+  curView=view;
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.dataset.view===view));
+  document.querySelectorAll('.modules a').forEach(a=>a.classList.toggle('active',a.dataset.route===view));
+  $('#route-label').textContent=h;
+  if(view==='home'){
+    curWs = parts[1]==='watchlist' ? 'watchlist' : 'markets';
+    $('#ws-markets').style.display = curWs==='markets'?'':'none';
+    $('#ws-watchlist').style.display = curWs==='watchlist'?'':'none';
+    $('#ws-tab-markets').classList.toggle('on',curWs==='markets');
+    $('#ws-tab-watchlist').classList.toggle('on',curWs==='watchlist');
+    requestAnimationFrame(()=>{ if(curWs==='markets') renderMarketCharts(); else { renderWatch(); renderHomeChart(); } });
+  }
+  if(view==='company'){ renderCompany((parts[1]||coTicker).toUpperCase()); $('#nav-company').href='#/company/'+coTicker; }
+  if(view==='screener') runScreen(false);
+  if(view==='portfolio') renderPortfolio();
+  if(view==='assistant') setTimeout(()=>$('#assistant-input').focus(),50);
+  if(view==='ownership') renderOwnership();
+  try{ if(window.pendo && pendo.pageLoad) pendo.pageLoad(); }catch(e){}
+}
+function redraw(){
+  if(curView==='home'){ if(curWs==='markets') renderMarketCharts(); else renderHomeChart(); }
+  if(curView==='company' && $('#co-overview').style.display!=='none') renderCoChart();
+  if(curView==='portfolio') renderPortfolio();
+}
+window.addEventListener('hashchange',route);
+const ro = new ResizeObserver(()=>{ clearTimeout(window._rz); window._rz=setTimeout(redraw,120); });
+ro.observe($('#main'));
+
+/* ---------- Live ticks and clock ---------- */
+const qKeys=Object.keys(Q);
+setInterval(()=>{
+  for(let i=0;i<5;i++){ const k=qKeys[Math.floor(Math.random()*qKeys.length)], q=Q[k];
+    const d=(Math.random()-.5)*0.0016; q.v*=1+d; q.c=(q.v/q.prev-1)*100; q.hi=Math.max(q.hi,q.v); q.lo=Math.min(q.lo,q.v);
+    updateQuote(k, d>=0?'flash-up':'flash-down'); }
+  const flash={}; for(let i=0;i<3;i++){ const c=COMPANIES[Math.floor(Math.random()*COMPANIES.length)];
+    const d=(Math.random()-.5)*0.003; const prev=c.p/(1+c.c/100); c.p*=1+d; c.c=(c.p/prev-1)*100; flash[c.t]=d>=0?'flash-up':'flash-down'; }
+  if(curView==='home' && curWs==='watchlist') renderWatch(flash);
+},2000);
+const tick = () => { $('#clock').textContent=new Date().toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' ET'; };
+setInterval(tick,1000); tick();
+
+/* ---------- Init ---------- */
+renderGrids(); renderWatch(); greet();
+rangeButtons($('#home-range'),homeRange,r=>{homeRange=r;renderHomeChart();});
+rangeButtons($('#co-range'),coRange,r=>{coRange=r;renderCoChart();});
+route();
+}
+</script>
+</body>
+</html>
