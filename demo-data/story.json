@@ -373,8 +373,10 @@
   "launch": "2026-12-21",
   "items": {
    "export-template-tip": {
-    "guideId": "",
-    "stepIds": []
+    "guideId": "P6yT2eCRQTEJYCF3c98d1m8LZyA",
+    "stepIds": [
+     "CdspUyGFtRRRplfbMmoWZXwo1kM"
+    ]
    }
   }
  },

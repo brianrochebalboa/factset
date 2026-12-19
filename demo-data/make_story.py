@@ -80,7 +80,7 @@ story={"story":"factset-meridian-demo","subscriptionId":"5805819337834496","appI
  "seed":"fs-1","start":"2026-12-18","days":5,
  "population":{"size":150,"idPrefix":"fs-","holdoutPct":0.2,"visitsPerDay":[1,3],"accounts":accounts,"roles":roles},
  "agent":agent,
- "guides":{"launch":"2026-12-21","items":{"export-template-tip":{"guideId":"","stepIds":[]}}},
+ "guides":{"launch":"2026-12-21","items":{"export-template-tip":{"guideId":"P6yT2eCRQTEJYCF3c98d1m8LZyA","stepIds":["CdspUyGFtRRRplfbMmoWZXwo1kM"]}}},
  "trackEvents":["company_export","screen_run","assistant_prompt"],
  "pace":{"guided":0.7,"unguided":1.3},"keepGapsSeconds":20,"journeys":journeys}
 json.dump(story,open('story.json','w'),indent=1)
