@@ -1,0 +1,49 @@
+# Sends one day of simulated FactSet demo traffic to Pendo (Balboa Partner Sub).
+# Runs daily at 13:17 UTC (5:17am PT) and stops on its own after Tue 2026-12-22 (story.json "days": 5).
+# Manual run: Actions > "FactSet demo traffic" > Run workflow (optionally set the day, 0 = Fri 12/18).
+name: FactSet demo traffic
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Story day to send (0 = Fri 12/18 ... 4 = Tue 12/22). Leave blank for today."
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: demo-traffic
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Write local config from the repo secret
+        env:
+          PENDO_APP_KEY: ${{ secrets.PENDO_APP_KEY }}
+        run: |
+          test -n "$PENDO_APP_KEY" || { echo "PENDO_APP_KEY secret is not set"; exit 1; }
+          node -e 'require("fs").writeFileSync("demo-data/config.local.json", JSON.stringify({appKey: process.env.PENDO_APP_KEY, blockedAppKeys: []}))'
+      - name: Check story and catalog
+        working-directory: demo-data
+        run: node --experimental-strip-types scripts/injector.ts check --story story.json --catalog catalog.json
+      - name: Send
+        working-directory: demo-data
+        run: |
+          DAY_ARG=""
+          if [ -n "${{ github.event.inputs.day }}" ]; then DAY_ARG="--day ${{ github.event.inputs.day }}"; fi
+          node --experimental-strip-types scripts/injector.ts send --story story.json --catalog catalog.json $DAY_ARG --window-hours 3 --yes
+      - name: Save which sessions were sent (prevents duplicates on re-run)
+        run: |
+          rm -f demo-data/config.local.json
+          git config user.name "demo-traffic-bot"
+          git config user.email "demo-traffic-bot@users.noreply.github.com"
+          git add demo-data/state/sent.json 2>/dev/null || true
+          git diff --cached --quiet || { git commit -m "Record demo traffic sent $(date -u +%F)"; git push; }

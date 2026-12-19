@@ -1,0 +1,626 @@
+{
+  "pages": [
+    {
+      "name": "Markets - Global Markets",
+      "rule": "//*/factset/#/home"
+    },
+    {
+      "name": "Markets - My Watchlist",
+      "rule": "//*/factset/#/home/watchlist"
+    },
+    {
+      "name": "Company - Snapshot",
+      "rule": "//*/factset/#/company/*"
+    },
+    {
+      "name": "Screening - Universal Screening",
+      "rule": "//*/factset/#/screener"
+    },
+    {
+      "name": "Portfolio Analytics - Overview",
+      "rule": "//*/factset/#/portfolio"
+    },
+    {
+      "name": "AI Assistant - Ask Meridian",
+      "rule": "//*/factset/#/assistant"
+    },
+    {
+      "name": "Ownership - Company Summary",
+      "rule": "//*/factset/#/ownership"
+    },
+    {
+      "name": "Document Search - Filings",
+      "rule": "//*/factset/#/documents"
+    },
+    {
+      "name": "Options - Strategy Builder",
+      "rule": "//*/factset/#/options"
+    }
+  ],
+  "features": [
+    {
+      "key": "nav-home",
+      "name": "Navigation - Markets",
+      "page": "*",
+      "rule": "#nav-home",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "nav-company",
+      "name": "Navigation - Company",
+      "page": "*",
+      "rule": "#nav-company",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "nav-screener",
+      "name": "Navigation - Screening",
+      "page": "*",
+      "rule": "#nav-screener",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "nav-portfolio",
+      "name": "Navigation - Portfolio Analytics",
+      "page": "*",
+      "rule": "#nav-portfolio",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "nav-assistant",
+      "name": "Navigation - AI Assistant",
+      "page": "*",
+      "rule": "#nav-assistant",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "nav-ownership",
+      "name": "Navigation - Ownership",
+      "page": "*",
+      "rule": "#nav-ownership",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "nav-documents",
+      "name": "Navigation - Document Search",
+      "page": "*",
+      "rule": "#nav-documents",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "nav-options",
+      "name": "Navigation - Options",
+      "page": "*",
+      "rule": "#nav-options",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "cmd-input",
+      "name": "Header - Command Bar",
+      "page": "*",
+      "rule": "#cmd-input",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-alerts",
+      "name": "Header - Alerts",
+      "page": "*",
+      "rule": "#btn-alerts",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "help-launcher",
+      "name": "Header - Help",
+      "page": "*",
+      "rule": "#help-launcher",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "persona-select",
+      "name": "Header - Demo Persona Switcher",
+      "page": "*",
+      "rule": "#persona-select",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "ws-tab-markets",
+      "name": "Markets - Global Markets Tab",
+      "page": "*",
+      "rule": "#ws-tab-markets",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "ws-tab-watchlist",
+      "name": "Markets - My Watchlist Tab",
+      "page": "*",
+      "rule": "#ws-tab-watchlist",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-add-pane",
+      "name": "Markets - Add Pane",
+      "page": "*",
+      "rule": "#btn-add-pane",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-save-workspace",
+      "name": "Markets - Save Workspace",
+      "page": "*",
+      "rule": "#btn-save-workspace",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "indices-row",
+      "name": "Markets - Global Indices Row",
+      "page": "*",
+      "rule": "#tb-indices tr.quote-row",
+      "source": "default",
+      "why": "class inside #tb-indices"
+    },
+    {
+      "key": "commodities-row",
+      "name": "Markets - Commodities Row",
+      "page": "*",
+      "rule": "#tb-commodities tr.quote-row",
+      "source": "default",
+      "why": "class inside #tb-commodities"
+    },
+    {
+      "key": "watchlist-row",
+      "name": "Watchlist - Watchlist Row",
+      "page": "*",
+      "rule": "#watchlist-body tr.click",
+      "source": "default",
+      "why": "class inside #watchlist-body"
+    },
+    {
+      "key": "home-prompt-1",
+      "name": "Watchlist - Ask Assistant Prompt 1",
+      "page": "*",
+      "rule": "#home-prompt-1",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "assistant-prompt-1",
+      "name": "AI Assistant - Suggested Prompt 1",
+      "page": "*",
+      "rule": "#assistant-prompt-1",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "home-prompt-2",
+      "name": "Watchlist - Ask Assistant Prompt 2",
+      "page": "*",
+      "rule": "#home-prompt-2",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "assistant-prompt-2",
+      "name": "AI Assistant - Suggested Prompt 2",
+      "page": "*",
+      "rule": "#assistant-prompt-2",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "home-prompt-3",
+      "name": "Watchlist - Ask Assistant Prompt 3",
+      "page": "*",
+      "rule": "#home-prompt-3",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "assistant-prompt-3",
+      "name": "AI Assistant - Suggested Prompt 3",
+      "page": "*",
+      "rule": "#assistant-prompt-3",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "home-prompt-4",
+      "name": "Watchlist - Ask Assistant Prompt 4",
+      "page": "*",
+      "rule": "#home-prompt-4",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "assistant-prompt-4",
+      "name": "AI Assistant - Suggested Prompt 4",
+      "page": "*",
+      "rule": "#assistant-prompt-4",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-edit-watchlist",
+      "name": "Watchlist - Edit",
+      "page": "*",
+      "rule": "#btn-edit-watchlist",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-news-filter",
+      "name": "Watchlist - News Filter",
+      "page": "*",
+      "rule": "#btn-news-filter",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "tab-overview",
+      "name": "Company - Overview Tab",
+      "page": "*",
+      "rule": "#tab-overview",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "tab-financials",
+      "name": "Company - Financials Tab",
+      "page": "*",
+      "rule": "#tab-financials",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "tab-estimates",
+      "name": "Company - Estimates Tab",
+      "page": "*",
+      "rule": "#tab-estimates",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-add-watchlist",
+      "name": "Company - Add to Watchlist",
+      "page": "*",
+      "rule": "#btn-add-watchlist",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-set-alert",
+      "name": "Company - Set Alert",
+      "page": "*",
+      "rule": "#btn-set-alert",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-export",
+      "name": "Company - Export to Excel",
+      "page": "*",
+      "rule": "#btn-export",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "export-dataset",
+      "name": "Company Export - Data Set",
+      "page": "*",
+      "rule": "#export-dataset",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "export-template",
+      "name": "Company Export - Excel Template",
+      "page": "*",
+      "rule": "#export-template",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-export-confirm",
+      "name": "Company Export - Export",
+      "page": "*",
+      "rule": "#btn-export-confirm",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-export-cancel",
+      "name": "Company Export - Cancel",
+      "page": "*",
+      "rule": "#btn-export-cancel",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "f-sector",
+      "name": "Screening - Criteria Sector",
+      "page": "*",
+      "rule": "#f-sector",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "f-mcap",
+      "name": "Screening - Criteria Min Market Cap",
+      "page": "*",
+      "rule": "#f-mcap",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "f-pe",
+      "name": "Screening - Criteria Max PE",
+      "page": "*",
+      "rule": "#f-pe",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "f-dy",
+      "name": "Screening - Criteria Min Dividend Yield",
+      "page": "*",
+      "rule": "#f-dy",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "f-beta",
+      "name": "Screening - Criteria Max Beta",
+      "page": "*",
+      "rule": "#f-beta",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-run-screen",
+      "name": "Screening - Run Screen",
+      "page": "*",
+      "rule": "#btn-run-screen",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-save-screen",
+      "name": "Screening - Save Screen",
+      "page": "*",
+      "rule": "#btn-save-screen",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-export-screen",
+      "name": "Screening - Export Results",
+      "page": "*",
+      "rule": "#btn-export-screen",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-my-screens",
+      "name": "Screening - My Screens",
+      "page": "*",
+      "rule": "button:contains(\"My screens\")",
+      "source": "default",
+      "why": "element text (needs text capture on; breaks if the label is reworded or translated)"
+    },
+    {
+      "key": "screen-row",
+      "name": "Screening - Result Row",
+      "page": "*",
+      "rule": "#screen-body tr.click",
+      "source": "default",
+      "why": "class inside #screen-body"
+    },
+    {
+      "key": "port-benchmark",
+      "name": "Portfolio - Benchmark",
+      "page": "*",
+      "rule": "#port-benchmark",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-run-attribution",
+      "name": "Portfolio - Run Attribution",
+      "page": "*",
+      "rule": "#btn-run-attribution",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-port-risk",
+      "name": "Portfolio - Risk Tab",
+      "page": "*",
+      "rule": "#btn-port-risk",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-port-attr",
+      "name": "Portfolio - Attribution Tab",
+      "page": "*",
+      "rule": "#btn-port-attr",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "holdings-row",
+      "name": "Portfolio - Holdings Row",
+      "page": "*",
+      "rule": "#holdings-body tr.click",
+      "source": "default",
+      "why": "class inside #holdings-body"
+    },
+    {
+      "key": "assistant-input",
+      "name": "AI Assistant - Prompt Input",
+      "page": "*",
+      "rule": "#assistant-input",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "assistant-send",
+      "name": "AI Assistant - Send",
+      "page": "*",
+      "rule": "#assistant-send",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-new-chat",
+      "name": "AI Assistant - New Conversation",
+      "page": "*",
+      "rule": "#btn-new-chat",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "fb-up",
+      "name": "AI Assistant - Helpful",
+      "page": "*",
+      "rule": "#msgs button:contains(\"Helpful\")",
+      "source": "default",
+      "why": "text inside #msgs"
+    },
+    {
+      "key": "fb-down",
+      "name": "AI Assistant - Not Helpful",
+      "page": "*",
+      "rule": "#msgs button:contains(\"Not helpful\")",
+      "source": "default",
+      "why": "text inside #msgs"
+    },
+    {
+      "key": "own-ticker",
+      "name": "Ownership - Security",
+      "page": "*",
+      "rule": "#own-ticker",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "own-type",
+      "name": "Ownership - Holder Type",
+      "page": "*",
+      "rule": "#own-type",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-run-ownership",
+      "name": "Ownership - Run Report",
+      "page": "*",
+      "rule": "#btn-run-ownership",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-own-export",
+      "name": "Ownership - Export",
+      "page": "*",
+      "rule": "#btn-own-export",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-own-holders",
+      "name": "Ownership - Holder Summary",
+      "page": "*",
+      "rule": "#btn-own-holders",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "doc-query",
+      "name": "Document Search - Keywords",
+      "page": "*",
+      "rule": "#doc-query",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "doc-source",
+      "name": "Document Search - Source",
+      "page": "*",
+      "rule": "#doc-source",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-doc-search",
+      "name": "Document Search - Search",
+      "page": "*",
+      "rule": "#btn-doc-search",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-doc-transcripts",
+      "name": "Document Search - Transcripts",
+      "page": "*",
+      "rule": "#btn-doc-transcripts",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "opt-ticker",
+      "name": "Options - Underlying",
+      "page": "*",
+      "rule": "#opt-ticker",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "opt-strategy",
+      "name": "Options - Strategy",
+      "page": "*",
+      "rule": "#opt-strategy",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "opt-expiry",
+      "name": "Options - Expiry",
+      "page": "*",
+      "rule": "#opt-expiry",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-build-strategy",
+      "name": "Options - Build Strategy",
+      "page": "*",
+      "rule": "#btn-build-strategy",
+      "source": "default",
+      "why": "static id"
+    },
+    {
+      "key": "btn-opt-chain",
+      "name": "Options - Option Chain",
+      "page": "*",
+      "rule": "#btn-opt-chain",
+      "source": "default",
+      "why": "static id"
+    }
+  ]
+}

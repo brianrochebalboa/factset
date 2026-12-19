@@ -1,0 +1,756 @@
+{
+ "story": "factset-meridian-demo",
+ "subscriptionId": "5805819337834496",
+ "appId": "Balboa Partner Sub (default app)",
+ "seed": "fs-1",
+ "start": "2026-12-18",
+ "days": 5,
+ "population": {
+  "size": 150,
+  "idPrefix": "fs-",
+  "holdoutPct": 0.2,
+  "visitsPerDay": [
+   1,
+   3
+  ],
+  "accounts": [
+   {
+    "id": "fs-acct-crestmoor",
+    "name": "Crestmoor Asset Management",
+    "share": 0.27,
+    "visitRate": 0.8,
+    "metadata": {
+     "segment": "Institutional Buyside",
+     "firm_type": "Institutional Asset Manager",
+     "asv": 3200000,
+     "seats_licensed": 260,
+     "region": "Americas",
+     "renewal_quarter": "FY27 Q2",
+     "packages": "Workstation; Portfolio Analytics; Estimates; Ownership",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "id": "fs-acct-harborline",
+    "name": "Harborline Capital",
+    "share": 0.18,
+    "visitRate": 0.75,
+    "metadata": {
+     "segment": "Institutional Buyside",
+     "firm_type": "Hedge Fund",
+     "asv": 1850000,
+     "seats_licensed": 120,
+     "region": "Americas",
+     "renewal_quarter": "FY27 Q1",
+     "packages": "Workstation; Estimates; Document Search; Options",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "id": "fs-acct-alderbank",
+    "name": "Alder Bank Wealth",
+    "share": 0.2,
+    "visitRate": 0.7,
+    "metadata": {
+     "segment": "Wealth",
+     "firm_type": "Wealth Manager",
+     "asv": 1400000,
+     "seats_licensed": 180,
+     "region": "Americas",
+     "renewal_quarter": "FY27 Q3",
+     "packages": "Workstation; Wealth Advisor Suite",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "id": "fs-acct-northgate",
+    "name": "Northgate Pension Fund",
+    "share": 0.07,
+    "visitRate": 0.3,
+    "metadata": {
+     "segment": "Institutional Buyside",
+     "firm_type": "Asset Owner",
+     "asv": 650000,
+     "seats_licensed": 40,
+     "region": "Americas",
+     "renewal_quarter": "FY27 Q2",
+     "packages": "Workstation; Portfolio Analytics",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "id": "fs-acct-veldtmark",
+    "name": "Veldtmark Partners",
+    "share": 0.13,
+    "visitRate": 0.55,
+    "metadata": {
+     "segment": "Institutional Buyside",
+     "firm_type": "Institutional Asset Manager",
+     "asv": 980000,
+     "seats_licensed": 75,
+     "region": "EMEA",
+     "renewal_quarter": "FY27 Q4",
+     "packages": "Workstation; Portfolio Analytics; Ownership",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "id": "fs-acct-kestrelbay",
+    "name": "Kestrel Bay Securities",
+    "share": 0.15,
+    "visitRate": 0.6,
+    "metadata": {
+     "segment": "Dealmakers",
+     "firm_type": "Investment Bank",
+     "asv": 1150000,
+     "seats_licensed": 95,
+     "region": "APAC",
+     "renewal_quarter": "FY27 Q1",
+     "packages": "Workstation; Ownership; Document Search; Estimates",
+     "demo_environment": "factset"
+    }
+   }
+  ],
+  "roles": [
+   {
+    "role": "Buy-Side Research Analyst",
+    "share": 0.3,
+    "metadata": {
+     "job_function": "Research",
+     "seniority": "Mid-level",
+     "platform": "FactSet Web (demo)",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "role": "Portfolio Manager",
+    "share": 0.2,
+    "metadata": {
+     "job_function": "Portfolio Management",
+     "seniority": "Senior",
+     "platform": "FactSet Web (demo)",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "role": "Financial Advisor",
+    "share": 0.22,
+    "metadata": {
+     "job_function": "Wealth Management",
+     "seniority": "Senior",
+     "platform": "FactSet Web (demo)",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "role": "Buy-Side Trader",
+    "share": 0.1,
+    "metadata": {
+     "job_function": "Trading",
+     "seniority": "Mid-level",
+     "platform": "FactSet Web (demo)",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "role": "Quantitative Analyst",
+    "share": 0.08,
+    "metadata": {
+     "job_function": "Quant Research",
+     "seniority": "Mid-level",
+     "platform": "FactSet Web (demo)",
+     "demo_environment": "factset"
+    }
+   },
+   {
+    "role": "Investment Banking Associate",
+    "share": 0.1,
+    "metadata": {
+     "job_function": "Banking",
+     "seniority": "Junior",
+     "platform": "FactSet Web (demo)",
+     "demo_environment": "factset"
+    }
+   }
+  ]
+ },
+ "guides": {
+  "launch": "2026-12-21",
+  "items": {
+   "export-template-tip": {
+    "guideId": "",
+    "stepIds": []
+   }
+  }
+ },
+ "trackEvents": [
+  "company_export",
+  "screen_run",
+  "assistant_prompt"
+ ],
+ "pace": {
+  "guided": 0.7,
+  "unguided": 1.3
+ },
+ "keepGapsSeconds": 20,
+ "journeys": [
+  {
+   "id": "SCREEN_TO_EXPORT",
+   "roles": [
+    "Buy-Side Research Analyst",
+    "Portfolio Manager",
+    "Quantitative Analyst",
+    "Investment Banking Associate"
+   ],
+   "weight": 4,
+   "guide": "export-template-tip",
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "nav-screener"
+    },
+    {
+     "load": "/factset/#/screener"
+    },
+    {
+     "wait": [
+      5,
+      15
+     ]
+    },
+    {
+     "click": "f-sector",
+     "p": 0.7
+    },
+    {
+     "type": "f-mcap",
+     "p": 0.4
+    },
+    {
+     "type": "f-pe",
+     "p": 0.3
+    },
+    {
+     "click": "btn-run-screen",
+     "exit": 0.08
+    },
+    {
+     "track": "screen_run",
+     "props": {
+      "source": "criteria"
+     }
+    },
+    {
+     "wait": [
+      8,
+      25
+     ]
+    },
+    {
+     "click": "screen-row",
+     "exit": 0.1
+    },
+    {
+     "load": "/factset/#/company/{tkr}"
+    },
+    {
+     "wait": [
+      10,
+      40
+     ]
+    },
+    {
+     "click": "tab-financials",
+     "p": 0.6
+    },
+    {
+     "click": "tab-estimates",
+     "p": 0.4
+    },
+    {
+     "wait": [
+      5,
+      20
+     ]
+    },
+    {
+     "click": "btn-export"
+    },
+    {
+     "wait": [
+      4,
+      12
+     ]
+    },
+    {
+     "click": "export-dataset",
+     "p": 0.5
+    },
+    {
+     "guide": 0
+    },
+    {
+     "stuck": {
+      "on": "btn-export-confirm",
+      "chance": {
+       "guided": 0.12,
+       "unguided": 0.75
+      },
+      "giveUp": {
+       "guided": 0.25,
+       "unguided": 0.8
+      }
+     }
+    },
+    {
+     "click": "export-template"
+    },
+    {
+     "wait": [
+      2,
+      6
+     ]
+    },
+    {
+     "click": "btn-export-confirm",
+     "exit": {
+      "guided": 0.02,
+      "unguided": 0.05
+     }
+    },
+    {
+     "track": "company_export",
+     "props": {
+      "ticker": "{tkr}",
+      "format": "xlsx",
+      "template": "standard"
+     }
+    }
+   ]
+  },
+  {
+   "id": "COMPANY_RESEARCH",
+   "roles": [
+    "Buy-Side Research Analyst",
+    "Portfolio Manager",
+    "Investment Banking Associate"
+   ],
+   "weight": 3,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "type": "cmd-input",
+     "p": 0.6
+    },
+    {
+     "click": "nav-company"
+    },
+    {
+     "load": "/factset/#/company/{tkr}"
+    },
+    {
+     "wait": [
+      15,
+      60
+     ]
+    },
+    {
+     "click": "tab-financials",
+     "p": 0.8
+    },
+    {
+     "wait": [
+      10,
+      40
+     ]
+    },
+    {
+     "click": "tab-estimates",
+     "p": 0.7
+    },
+    {
+     "click": "btn-add-watchlist",
+     "p": 0.25
+    },
+    {
+     "click": "btn-set-alert",
+     "p": 0.12
+    }
+   ]
+  },
+  {
+   "id": "PORTFOLIO_REVIEW",
+   "roles": [
+    "Portfolio Manager",
+    "Quantitative Analyst"
+   ],
+   "weight": 4,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "nav-portfolio"
+    },
+    {
+     "load": "/factset/#/portfolio"
+    },
+    {
+     "wait": [
+      20,
+      60
+     ]
+    },
+    {
+     "click": "port-benchmark",
+     "p": 0.4
+    },
+    {
+     "click": "btn-run-attribution",
+     "p": 0.7
+    },
+    {
+     "click": "btn-port-risk",
+     "p": 0.3
+    },
+    {
+     "wait": [
+      10,
+      30
+     ]
+    },
+    {
+     "click": "holdings-row",
+     "p": 0.5
+    }
+   ]
+  },
+  {
+   "id": "ADVISOR_CLIENT_PREP",
+   "roles": [
+    "Financial Advisor"
+   ],
+   "weight": 5,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "ws-tab-watchlist"
+    },
+    {
+     "load": "/factset/#/home/watchlist"
+    },
+    {
+     "wait": [
+      10,
+      40
+     ]
+    },
+    {
+     "click": "watchlist-row",
+     "p": 0.7
+    },
+    {
+     "click": "btn-news-filter",
+     "p": 0.2
+    },
+    {
+     "click": "home-prompt-1",
+     "p": 0.35
+    },
+    {
+     "wait": [
+      5,
+      15
+     ]
+    },
+    {
+     "click": "nav-company",
+     "p": 0.3
+    }
+   ]
+  },
+  {
+   "id": "MARKET_MONITOR",
+   "roles": [
+    "Buy-Side Trader",
+    "Portfolio Manager",
+    "Financial Advisor"
+   ],
+   "weight": 3,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "wait": [
+      20,
+      90
+     ]
+    },
+    {
+     "click": "indices-row",
+     "p": 0.7
+    },
+    {
+     "click": "commodities-row",
+     "p": 0.4
+    },
+    {
+     "click": "btn-alerts",
+     "p": 0.3
+    },
+    {
+     "click": "btn-save-workspace",
+     "p": 0.05
+    }
+   ]
+  },
+  {
+   "id": "ASK_ASSISTANT",
+   "roles": [
+    "Buy-Side Research Analyst",
+    "Portfolio Manager",
+    "Financial Advisor",
+    "Buy-Side Trader",
+    "Quantitative Analyst",
+    "Investment Banking Associate"
+   ],
+   "weight": 2,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "nav-assistant"
+    },
+    {
+     "load": "/factset/#/assistant"
+    },
+    {
+     "wait": [
+      4,
+      12
+     ]
+    },
+    {
+     "click": "assistant-prompt-1",
+     "p": 0.4
+    },
+    {
+     "click": "assistant-prompt-2",
+     "p": 0.25
+    },
+    {
+     "click": "assistant-prompt-3",
+     "p": 0.2
+    },
+    {
+     "type": "assistant-input",
+     "p": 0.5
+    },
+    {
+     "click": "assistant-send",
+     "p": 0.5
+    },
+    {
+     "track": "assistant_prompt",
+     "props": {
+      "matched": true,
+      "persona": "{role}"
+     }
+    },
+    {
+     "wait": [
+      4,
+      12
+     ]
+    },
+    {
+     "click": "fb-up",
+     "p": 0.45
+    },
+    {
+     "click": "fb-down",
+     "p": 0.15
+    },
+    {
+     "click": "btn-new-chat",
+     "p": 0.1
+    }
+   ]
+  },
+  {
+   "id": "QUANT_SCREEN",
+   "roles": [
+    "Quantitative Analyst"
+   ],
+   "weight": 3,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "nav-screener"
+    },
+    {
+     "load": "/factset/#/screener"
+    },
+    {
+     "type": "f-mcap"
+    },
+    {
+     "type": "f-pe"
+    },
+    {
+     "type": "f-dy",
+     "p": 0.6
+    },
+    {
+     "type": "f-beta",
+     "p": 0.5
+    },
+    {
+     "click": "btn-run-screen"
+    },
+    {
+     "track": "screen_run",
+     "props": {
+      "source": "criteria"
+     }
+    },
+    {
+     "wait": [
+      10,
+      30
+     ]
+    },
+    {
+     "click": "btn-export-screen",
+     "p": 0.6
+    },
+    {
+     "click": "btn-save-screen",
+     "p": 0.3
+    }
+   ]
+  },
+  {
+   "id": "OWNERSHIP_CHECK",
+   "roles": [
+    "Investment Banking Associate",
+    "Buy-Side Research Analyst"
+   ],
+   "weight": 1,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "nav-ownership"
+    },
+    {
+     "load": "/factset/#/ownership"
+    },
+    {
+     "type": "own-ticker",
+     "p": 0.6
+    },
+    {
+     "click": "own-type",
+     "p": 0.3
+    },
+    {
+     "click": "btn-run-ownership"
+    },
+    {
+     "wait": [
+      10,
+      30
+     ]
+    },
+    {
+     "click": "btn-own-export",
+     "p": 0.3
+    }
+   ]
+  },
+  {
+   "id": "DOCUMENT_SEARCH",
+   "roles": [
+    "Buy-Side Research Analyst",
+    "Investment Banking Associate"
+   ],
+   "weight": 0.6,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "nav-documents"
+    },
+    {
+     "load": "/factset/#/documents"
+    },
+    {
+     "type": "doc-query"
+    },
+    {
+     "click": "doc-source",
+     "p": 0.4
+    },
+    {
+     "click": "btn-doc-search"
+    },
+    {
+     "wait": [
+      10,
+      40
+     ]
+    },
+    {
+     "click": "btn-doc-transcripts",
+     "p": 0.3
+    }
+   ]
+  },
+  {
+   "id": "OPTIONS_STRATEGY",
+   "roles": [
+    "Buy-Side Trader"
+   ],
+   "weight": 0.5,
+   "steps": [
+    {
+     "load": "/factset/#/home"
+    },
+    {
+     "click": "nav-options"
+    },
+    {
+     "load": "/factset/#/options"
+    },
+    {
+     "type": "opt-ticker",
+     "p": 0.5
+    },
+    {
+     "click": "opt-strategy"
+    },
+    {
+     "click": "btn-build-strategy",
+     "exit": 0.3
+    },
+    {
+     "click": "btn-opt-chain",
+     "p": 0.3
+    }
+   ]
+  }
+ ]
+}

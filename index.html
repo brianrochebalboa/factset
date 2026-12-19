@@ -700,7 +700,7 @@ function rangeButtons(el, active, onPick){
 
 /* ---------- Global markets workspace ---------- */
 const quoteRow = k => { const q=Q[k]; const ch=q.v-q.prev;
-  return `<tr id="q-${k}"><td>${q.n}</td><td class="num" id="q-${k}-v">${fmt(q.v,q.d)}</td><td class="num ${cls(ch)}" id="q-${k}-ch">${sgn(ch,q.d)}</td><td class="num"><span class="pill ${cls(q.c)}" id="q-${k}-c">${pct(q.c)}</span></td><td class="num cname">${fmt(q.hi,q.d)}</td><td class="num cname">${fmt(q.lo,q.d)}</td></tr>`; };
+  return `<tr id="q-${k}" class="quote-row"><td>${q.n}</td><td class="num" id="q-${k}-v">${fmt(q.v,q.d)}</td><td class="num ${cls(ch)}" id="q-${k}-ch">${sgn(ch,q.d)}</td><td class="num"><span class="pill ${cls(q.c)}" id="q-${k}-c">${pct(q.c)}</span></td><td class="num cname">${fmt(q.hi,q.d)}</td><td class="num cname">${fmt(q.lo,q.d)}</td></tr>`; };
 function renderGrids(){
   ['indices','commodities'].forEach(key=>{
     $('#tb-'+key).innerHTML=GROUPS[key].map(([g,items])=>`<tr class="grp"><td colspan="6">${g}</td></tr>`+items.map(([n])=>quoteRow(slug(n))).join('')).join('');
@@ -948,6 +948,7 @@ ctx.onclick=e=>{ const d=e.target.closest('[data-a]'); if(!d||!ctxPanel) return;
 /* ---------- Router ---------- */
 let curView='home', curWs='markets';
 function route(){
+  if(!location.hash) history.replaceState(null,'',location.pathname+location.search+'#/home');
   const h=location.hash||'#/home'; const parts=h.replace('#/','').split('/'); const v=parts[0]||'home';
   const view=['home','company','screener','portfolio','assistant','ownership','documents','options'].includes(v)?v:'home';
   curView=view;
