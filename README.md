@@ -1,6 +1,6 @@
-# Meridian Research Terminal (FactSet demo)
+# Meridian Research Workstation (FactSet demo)
 
-Demo terminal for a Pendo prospect demo. All companies, people and data are simulated.
+Demo workstation for a Pendo prospect demo. All companies, people and data are simulated.
 
 - Live: https://brianrochebalboa.github.io/factset/
 - Pendo: Balboa Partner Sub app (public install key in `index.html`). Demo visitors and accounts use the `fs-` prefix.
